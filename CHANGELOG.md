@@ -1397,3 +1397,12 @@ twenty times, landing between songs and in the middle of one.
   at a fixed place inside `target`, and newer Cargo keeps it elsewhere. Cargo now says where
   (`--message-format=json`), whatever its version. Checked here with a full build and with one that
   had nothing to rebuild.
+
+## 0.2.1 (2026-11-28)
+
+### 116. `url` 2.5.9, for RUSTSEC-2026-0592 (2026-11-28)
+- The Monday dependency check failed on a new advisory: in `url` 2.5.8, `Url::origin()` on a URL
+  nested in thousands of `blob:` prefixes overflows the stack and ends the program. `url` comes in
+  only through `webbrowser` (eframe's way of opening links), and Pausetape never asks a URL from
+  outside for its origin, so nothing could reach it; the update is so the check passes and no
+  release carries the old version. `form_urlencoded` 1.2.3 comes with it.
