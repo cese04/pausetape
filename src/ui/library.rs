@@ -13,7 +13,7 @@ use super::text::{self, plural};
 use super::theme::{self, ink};
 use super::widgets::{self, caps, link, muted, truncated};
 use super::ROW_H;
-use crate::app::{App, Lookup};
+use crate::app::{App, Lookup, Place};
 use crate::card::Player;
 use crate::library::Track;
 use super::layout::{ICON, ROW, S1, S2, S4, S6, row, row_wrapped, font, list_rows};
@@ -332,6 +332,7 @@ fn page(app: &mut App, ui: &mut Ui) {
         });
         ui.add_space(S1);
     }
+    app.follow_search();
     let query = app.query();
     if query.wants(&crate::library::search::Filter::Cover(false)) {
         covers_panel(app, ui, &query, &mut actions);
@@ -351,6 +352,12 @@ fn page(app: &mut App, ui: &mut Ui) {
     // Songs in the order they're shown, for the arrow keys; the one they last moved to.
     let mut shown: Vec<usize> = Vec::new();
     let scroll_to = app.scroll_to_song.take();
+    // While searching, what's clicked and the first result in view: where clearing the search
+    // comes back to (`App::follow_search`). Just cleared: where to go back to.
+    let searching = !app.filter.trim().is_empty();
+    let (mut clicked, mut in_view): (Option<Place>, Option<Place>) = (None, None);
+    let return_to = app.return_to.take();
+    let back_to = |place: &Place| return_to.as_ref().filter(|r| r.place == *place).map(|r| if r.centred { Align::Center } else { Align::TOP });
     // The A–Z rail at the page's right edge (as it was before anything was laid out); the list
     // fills the rest.
     let (top, bottom, left) = (ui.cursor().top(), ui.max_rect().bottom(), ui.max_rect().left());
@@ -466,7 +473,10 @@ fn page(app: &mut App, ui: &mut Ui) {
                         }
                     };
                     let mut below = false;
-                    row(ui, |ui| {
+                    // Anything done to the album, from its title or its commands, makes it the place a
+                    // search returns to.
+                    let (acted, mut title_hit) = (actions.len(), false);
+                    let header = row(ui, |ui| {
                         ui.add_sized([44.0, 20.0], egui::Label::new(RichText::new(al.year.map(|y| y.to_string()).unwrap_or_default()).font(widgets::data()).color(ink.muted)));
                         let title = al.title.as_deref().unwrap_or("Loose tracks");
                         let mut meta = format!("{} · {}", plural(al.tracks.len(), "track"), album_minutes(&app.tracks, &al.tracks));
@@ -487,6 +497,7 @@ fn page(app: &mut App, ui: &mut Ui) {
                         let reserve = words + if below { 0.0 } else { commands_w };
                         let shown = RichText::new(title).family(super::theme::italic()).size(font::TITLE);
                         let r = widgets::fitted(ui, shown, ui.available_width() - reserve, Sense::click()).on_hover_text(format!("{title}\nRight-click for what you can do with it."));
+                        title_hit = r.clicked() || r.secondary_clicked();
                         widgets::focus_ring(ui, &r, r.rect, 2.0);
                         r.context_menu(|ui| super::menu::music(app, ui, super::menu::Of::Album(ai, bi), &mut actions, |_, _| {}));
                         let r = ui.label(RichText::new(meta).color(ink.muted));
@@ -526,6 +537,16 @@ fn page(app: &mut App, ui: &mut Ui) {
                     if let Some(l) = app.lookups.get_mut(&id) {
                         lookup_block(ui, &app.tracks, &id, l, &mut actions);
                     }
+                    let album = Place::Album(id.clone());
+                    if title_hit || actions.len() > acted {
+                        clicked = Some(album.clone());
+                    }
+                    if searching && in_view.is_none() && ui.is_rect_visible(header.response.rect) {
+                        in_view = Some(album.clone());
+                    }
+                    if let Some(align) = back_to(&album) {
+                        header.response.scroll_to_me(Some(align));
+                    }
                     // The duplicates view compares copies; their song lists would bury that.
                     if app.duplicates_only {
                         continue;
@@ -558,6 +579,16 @@ fn page(app: &mut App, ui: &mut Ui) {
                             shown.push(ti);
                             if scroll_to == Some(ti) {
                                 r.scroll_to_me(None);
+                            }
+                            let song = Place::Song(ti);
+                            if r.clicked() || r.double_clicked() || r.secondary_clicked() || add {
+                                clicked = Some(song.clone());
+                            }
+                            if searching && in_view.is_none() && ui.is_rect_visible(r.rect) {
+                                in_view = Some(song.clone());
+                            }
+                            if let Some(align) = back_to(&song) {
+                                r.scroll_to_me(Some(align));
                             }
                             // Dragged onto a playlist: the selection it's in, or the song.
                             super::drag::songs_from(&r, || if selected && app.selected.len() > 1 { app.selected.iter().copied().collect() } else { vec![ti] });
@@ -598,6 +629,14 @@ fn page(app: &mut App, ui: &mut Ui) {
         app.jump_to = Some(c);
     }
     song_keys(app, ui, &shown, &mut actions);
+    if searching {
+        // The arrow keys move through the songs too: the last one they reach counts as clicked.
+        let keyed = actions.iter().rev().find_map(|a| if let Action::SongCursor(t, _) = a { Some(Place::Song(*t)) } else { None });
+        if let Some(p) = keyed.or(clicked) {
+            app.search_clicked = Some(p);
+        }
+        app.search_in_view = in_view;
+    }
     apply(app, actions);
 }
 
