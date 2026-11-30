@@ -68,6 +68,13 @@ Pillow and the internet, for MusicBrainz):
 python3 scripts/site-shots.py
 ```
 
+For posts and announcements, `scripts/showcase-shots.py` takes the same shots of real albums
+(copied to `/Users/Shared/Music`), as PNG into `target/showcase-shots`; how to prepare the
+albums is at its top. It also uses `PAUSETAPE_SHOT_ALBUM=<text>` (which of the artist's albums),
+`PAUSETAPE_SHOT_TRACK=<n>` (its nth song plays; else the second), `PAUSETAPE_SHOT_LYRICS=1`
+(the details panel on the lyrics) and `PAUSETAPE_SHOT_NO_LOOKUP=1` (no MusicBrainz suggestions
+for the album, so the lyrics have room).
+
 The app's window opens and goes through its tabs by itself; leave it alone until it closes.
 
 ### After the app's look changes
