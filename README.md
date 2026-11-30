@@ -147,5 +147,6 @@ ffmpeg is optional outside the Mac app and the Windows installer (`winget instal
 
 [MIT](LICENSE). The macOS app bundles a minimal build of [FFmpeg](https://ffmpeg.org) (LGPL v2.1),
 whose licence and build details are inside the app under `Contents/Resources/Licenses`. The app
-brings its fonts, in [assets/fonts](assets/fonts) with their licences: ET Book (MIT), Courier
-Prime and Kalam (SIL Open Font Licence).
+brings its fonts, in [assets/fonts](assets/fonts) with their licences: ET Book (MIT; its single
+guillemets › ‹ redrawn by [scripts/fix-et-book-guillemets.py](scripts/fix-et-book-guillemets.py)),
+Courier Prime and Kalam (SIL Open Font Licence).
