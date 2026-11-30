@@ -1417,3 +1417,14 @@ twenty times, landing between songs and in the middle of one.
   one chevron of » and «, by `scripts/fix-et-book-guillemets.py` (fontTools; running it again
   changes nothing). Checked on the folder browser, in both faces at 64 px, and that no other
   glyph changed.
+
+### 119. Clearing the search keeps your place (2026-11-30)
+- Clearing the search (the ✕, Esc, deleting the words, a quick filter or a saved search) used to
+  leave the library wherever its scroll happened to be, often far from what was just found. It
+  now goes back to the song or album last clicked while searching (a click, a double click, a
+  right-click, its commands, or the arrow keys), in the middle of the page with its artist open,
+  so the rest of the album is there to see; with nothing clicked, to the first result that was
+  in view, at the top. The album table does the same with its rows.
+- Checked in the screenshot demo: a search for one artist, its playing song taken as clicked,
+  the search cleared; the song came back in the middle of the page, its artist open (at the end
+  of the list, as far down as the list goes).

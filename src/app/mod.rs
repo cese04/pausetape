@@ -30,7 +30,7 @@ use crossbeam_channel::{Receiver, Sender, unbounded};
 use serde::{Deserialize, Serialize};
 
 pub use add::Adding;
-pub use browse::{AlbumRow, SortBy};
+pub use browse::{AlbumRow, Place, SortBy};
 pub use covers::FoundCover;
 pub use edit::{Shared, TagEdit};
 pub use genres::GenreIndex;
@@ -373,6 +373,13 @@ pub struct App {
     pub album_scroll_to: Option<usize>,
     /// The album table rows drawn last frame, to tell whether one is in view.
     pub album_rows_shown: std::ops::Range<usize>,
+    /// The search as it was at the last frame, to see it cleared (`follow_search`).
+    pub search_was: String,
+    /// While searching: the song or album last clicked, and the first result in view.
+    pub search_clicked: Option<browse::Place>,
+    pub search_in_view: Option<browse::Place>,
+    /// A search was just cleared: where the library goes back to, once.
+    pub return_to: Option<browse::ReturnTo>,
     tx: Sender<Msg>,
     rx: Receiver<Msg>,
     mb: Option<(String, musicbrainz::Client)>,
@@ -545,6 +552,10 @@ impl App {
             scroll_to_song: None,
             album_scroll_to: None,
             album_rows_shown: 0..0,
+            search_was: String::new(),
+            search_clicked: None,
+            search_in_view: None,
+            return_to: None,
             tx,
             rx,
             mb: None,

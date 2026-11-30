@@ -38,7 +38,79 @@ pub struct AlbumRow {
     pub plays_on_device: bool,
 }
 
+/// A song or an album of the library: where a search left off.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub enum Place {
+    Song(usize),
+    Album(String),
+}
+
+/// Where a cleared search goes back to: what was clicked in it, to the middle; else what was
+/// first in view, kept at the top; else nowhere (the scroll stays where it is).
+fn return_to(clicked: Option<Place>, in_view: Option<Place>) -> Option<ReturnTo> {
+    match (clicked, in_view) {
+        (Some(place), _) => Some(ReturnTo { place, centred: true }),
+        (None, Some(place)) => Some(ReturnTo { place, centred: false }),
+        (None, None) => None,
+    }
+}
+
+/// Where to scroll once a search is cleared, and how.
+#[derive(Clone, PartialEq, Eq, Debug)]
+pub struct ReturnTo {
+    pub place: Place,
+    /// Clicked while searching: brought to the middle, with what's around it. Only in view at
+    /// the top of the results: kept at the top.
+    pub centred: bool,
+}
+
 impl App {
+    /// Once a frame, before the library is drawn. A search just cleared, by any means, takes
+    /// the library back to the song or album last clicked while searching, else to the first
+    /// result that was in view, with its artist open, rather than to wherever the scroll was.
+    pub fn follow_search(&mut self) {
+        let searching = !self.filter.trim().is_empty();
+        let was = !self.search_was.trim().is_empty();
+        if searching && !was {
+            self.search_clicked = None;
+            self.search_in_view = None;
+        }
+        if !searching
+            && was
+            && let Some(to) = return_to(self.search_clicked.take(), self.search_in_view.take())
+        {
+            if let Some(ai) = self.artist_of(&to.place) {
+                self.expanded.insert(crate::library::names::artist_key(&self.index.artists[ai].name));
+            }
+            self.return_to = Some(to);
+        }
+        if self.search_was != self.filter {
+            self.search_was = self.filter.clone();
+        }
+    }
+
+    /// The artist a song or album is under.
+    pub fn artist_of(&self, place: &Place) -> Option<usize> {
+        self.index.artists.iter().position(|a| {
+            let ck = &self.index.clusters[a.cluster].key;
+            a.albums.iter().any(|al| match place {
+                Place::Song(t) => al.tracks.contains(t),
+                Place::Album(id) => al.id(ck) == *id,
+            })
+        })
+    }
+
+    /// The id of the album a place is, or is in.
+    pub fn album_id_of(&self, place: &Place) -> Option<String> {
+        match place {
+            Place::Album(id) => Some(id.clone()),
+            Place::Song(t) => self.index.artists.iter().find_map(|a| {
+                let ck = &self.index.clusters[a.cluster].key;
+                a.albums.iter().find(|al| al.tracks.contains(t)).map(|al| al.id(ck))
+            }),
+        }
+    }
+
     /// Where an album stands with the card.
     pub fn card_facts(&self, ck: &str, artist: &grouping::ArtistNode, al: &AlbumNode) -> CardFacts {
         let cs = &self.card_state;
@@ -183,5 +255,18 @@ impl App {
             self.saved.writes[self.saved.active_write].custom.set_album(&ck, &a.albums[bi], on);
         }
         self.chosen_changed();
+    }
+}
+
+#[cfg(test)]
+mod search_tests {
+    use super::*;
+
+    #[test]
+    fn a_cleared_search_goes_back_to_the_last_click_else_to_what_was_in_view() {
+        let (song, album) = (Place::Song(7), Place::Album("a/b".into()));
+        assert_eq!(return_to(Some(song.clone()), Some(album.clone())), Some(ReturnTo { place: song, centred: true }), "a click wins, brought to the middle");
+        assert_eq!(return_to(None, Some(album.clone())), Some(ReturnTo { place: album, centred: false }), "else the first result in view, at the top");
+        assert_eq!(return_to(None, None), None, "nothing seen: the scroll stays");
     }
 }

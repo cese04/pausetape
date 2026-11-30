@@ -10,7 +10,7 @@ use super::library::{Mark, album_status};
 use super::text::{self, plural};
 use super::theme::{self, ink};
 use super::widgets::{self, muted, truncated};
-use crate::app::{AlbumRow, App, SortBy};
+use crate::app::{AlbumRow, App, Place, SortBy};
 use crate::library::search::Query;
 use super::layout::{S1, S2, row, row_wrapped, font, list_rows};
 
@@ -105,8 +105,15 @@ pub fn show(app: &mut App, ui: &mut Ui, query: &Query, actions: &mut Vec<Action>
         // Only the rows in view are drawn, so a row the arrow keys moved to out of view is scrolled
         // to by its position: to the top edge going up, the bottom edge going down.
         let mut area = ScrollArea::vertical().auto_shrink(false);
-        if let Some(n) = app.album_scroll_to.take() {
-            let (pitch, was) = (ROW_H + ui.spacing().item_spacing.y, app.album_rows_shown.clone());
+        // A search just cleared: back to the album last clicked in it (in the middle), else to the
+        // first that was in view (at the top).
+        let pitch = ROW_H + ui.spacing().item_spacing.y;
+        let back = app.return_to.take().and_then(|r| Some((app.album_id_of(&r.place)?, r.centred)));
+        if let Some(n) = back.as_ref().and_then(|(id, _)| rows.iter().position(|r| &r.id == id)) {
+            let lift = if back.as_ref().is_some_and(|b| b.1) { (ui.available_height() - pitch) / 2.0 } else { 0.0 };
+            area = area.vertical_scroll_offset((n as f32 * pitch - lift).max(0.0));
+        } else if let Some(n) = app.album_scroll_to.take() {
+            let was = app.album_rows_shown.clone();
             if n <= was.start {
                 area = area.vertical_scroll_offset(n as f32 * pitch);
             } else if n + 1 >= was.end {
@@ -114,6 +121,7 @@ pub fn show(app: &mut App, ui: &mut Ui, query: &Query, actions: &mut Vec<Action>
             }
         }
         let mut drawn = 0..0;
+        let mut clicked = None;
         area.show_rows(ui, ROW_H, rows.len(), |ui, range| {
             drawn = range.clone();
             for n in range {
@@ -171,6 +179,9 @@ pub fn show(app: &mut App, ui: &mut Ui, query: &Query, actions: &mut Vec<Action>
                     text_at(8, "none".into(), &small, ink.warn);
                 }
                 let resp = if status.is_empty() { resp } else { resp.on_hover_text(status) };
+                if resp.clicked() || resp.double_clicked() || resp.secondary_clicked() {
+                    clicked = Some(Place::Album(row.id.clone()));
+                }
                 if resp.double_clicked() {
                     actions.push(Action::Play(al.tracks.clone(), 0));
                 } else if resp.clicked() && mods.command {
@@ -190,8 +201,16 @@ pub fn show(app: &mut App, ui: &mut Ui, query: &Query, actions: &mut Vec<Action>
                 });
             }
         });
-        drawn
+        (drawn, clicked)
     });
+    let (drawn, clicked) = drawn;
+    // While searching: what's clicked, and the first album in view, for when the search is cleared.
+    if !app.filter.trim().is_empty() {
+        if let Some(p) = clicked {
+            app.search_clicked = Some(p);
+        }
+        app.search_in_view = rows.get(drawn.start).map(|r| Place::Album(r.id.clone()));
+    }
     app.album_rows_shown = drawn;
     album_keys(app, ui, &rows, actions);
 }
