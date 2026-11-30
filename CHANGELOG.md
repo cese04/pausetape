@@ -1406,3 +1406,14 @@ twenty times, landing between songs and in the middle of one.
   only through `webbrowser` (eframe's way of opening links), and Pausetape never asks a URL from
   outside for its origin, so nothing could reach it; the update is so the check passes and no
   release carries the old version. `form_urlencoded` 1.2.3 comes with it.
+
+## 0.3.0 (not yet released)
+
+### 117. › shows as ›, not as ﬄ (2026-11-29)
+- In ET Book as published, the glyphs for the single guillemets › and ‹ are drawn as the
+  ligatures ﬄ and ﬃ, so the folder browser's path read "Computer ﬄ Users ﬄ Shared", and every
+  hint that names a place ("Settings › Music folder", "Review › Suggested tags", "right-click ›
+  Send to the card") had an ﬄ in it. Both bundled faces now have a single guillemet drawn from
+  one chevron of » and «, by `scripts/fix-et-book-guillemets.py` (fontTools; running it again
+  changes nothing). Checked on the folder browser, in both faces at 64 px, and that no other
+  glyph changed.
