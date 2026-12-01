@@ -2,7 +2,7 @@
 //! `crate::ui`; this module owns the data, starts background work and folds its results back in.
 //!
 //! The `impl App` is split by topic: `music` (scanning, artists, MusicBrainz), `edit` (tags
-//! edited by hand), `covers` (finding covers), `browse` (search and the album table), `add` (adding music from a folder), `cards` (noticing cards plugged in), `writes` (card writes, reorganising, playlists), `undo` (taking back changes to playlists and to what goes on the card), `playback`, and `events`
+//! edited by hand), `covers` (finding covers), `browse` (search and the album table), `add` (adding music from a folder), `cards` (noticing cards plugged in), `writes` (card writes, reorganising, playlists), `undo` (taking back changes to playlists and to what goes on the card), `favorites` (the favourites playlist), `playback`, and `events`
 //! (the per-frame message pump).
 
 mod add;
@@ -11,6 +11,7 @@ mod cards;
 mod covers;
 mod edit;
 mod events;
+mod favorites;
 mod genres;
 mod lyrics;
 mod music;
@@ -488,6 +489,7 @@ impl App {
         crate::ui::theme::install(&cc.egui_ctx);
         let mut saved: Saved = cc.storage.and_then(|s| eframe::get_value(s, eframe::APP_KEY)).unwrap_or_default();
         saved.migrate();
+        saved.keep_favorites();
         let ctx = cc.egui_ctx.clone();
         let wake = ctx.clone();
         let audio = Audio::spawn(move || wake.request_repaint());

@@ -287,7 +287,8 @@ fn playlists(app: &mut App, ui: &mut Ui, narrow: bool, go: &mut Option<Go>) {
     heading(ui, "playlists", narrow);
     for (i, p) in app.saved.playlists.iter().enumerate() {
         let active = app.tab == Tab::Playlists && app.active_playlist == Some(i);
-        let r = named(ui, Icon::Playlists, &p.name, Some(text::count(p.tracks.len())), active, narrow);
+        let count = Some(text::count(p.tracks.len()));
+        let r = if p.is_favorites() { item(ui, Icon::Loved, &p.name, count, active, narrow) } else { named(ui, Icon::Playlists, &p.name, count, active, narrow) };
         if let Some(songs) = super::drag::songs_to(ui, &r, r.rect) {
             *go = Some(Go::AddTo(i, songs));
         } else if r.clicked() {

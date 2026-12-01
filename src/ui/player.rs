@@ -51,7 +51,9 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             cover_art(app, ui, ti, COVER);
             ui.add_space(S1);
             ui.vertical(|ui| {
-                title_row(app, ui, ti, &st, len);
+                if title_row(app, ui, ti, &st, len) {
+                    app.toggle_favorites(&[ti]);
+                }
                 scrubber(app, ui, ti, &st, len);
                 transport(app, ui, &st, len);
             });
@@ -76,6 +78,9 @@ fn compact_row(app: &mut App, ui: &mut Ui, ti: usize, st: &Status, len: Duration
             let meta: Vec<String> = [t.artist.clone(), t.album.clone()].into_iter().flatten().collect();
             super::widgets::fitted(ui, RichText::new(meta.join(" · ")).size(font::UI).color(ink.muted), words_w, Sense::hover());
         });
+        if super::widgets::heart_button(ui, app.is_favorite(ti)).clicked() {
+            app.toggle_favorites(&[ti]);
+        }
         buttons(app, ui, st, S3, S4);
         // What's left goes, by what matters most, to the time, the queue and the volume; the
         // sparkline takes the rest, unless that's too little to scrub. What doesn't fit is left
@@ -148,10 +153,14 @@ fn cover_art(app: &mut App, ui: &mut Ui, ti: usize, side: f32) {
 /// Title, then artist · album · year, then a note on the format; the time at the right end.
 /// The time keeps its place: a long title, then the rest, shorten with "…" (whole on hover), so
 /// nothing is pushed past the window's edge.
-fn title_row(app: &App, ui: &mut Ui, ti: usize, st: &Status, len: Duration) {
+/// The title, artist, album and year, the heart, and the time. Returns whether the heart was
+/// clicked.
+fn title_row(app: &App, ui: &mut Ui, ti: usize, st: &Status, len: Duration) -> bool {
     let ink = ink(ui);
     let t = &app.tracks[ti];
     let fit = super::widgets::fitted;
+    let loved = app.is_favorite(ti);
+    let mut hearted = false;
     row(ui, |ui| {
         let time = format!("{} / {}", text::duration(st.pos), text::duration(len));
         let note = if st.converting {
@@ -160,7 +169,8 @@ fn title_row(app: &App, ui: &mut Ui, ti: usize, st: &Status, len: Duration) {
             text::format_note(t, app.player()).map(|n| (RichText::new(text::format_badge(t, app.player())).size(font::META).color(ink.warn), Some(n)))
         };
         let note_w = note.as_ref().map(|(r, _)| super::widgets::text_width(ui, r.text(), font::META) + S2).unwrap_or(0.0);
-        let room = ui.available_width() - super::widgets::data_width(ui, &time) - S3 - note_w;
+        let heart_w = ROW + ui.spacing().item_spacing.x;
+        let room = ui.available_width() - super::widgets::data_width(ui, &time) - S3 - note_w - heart_w;
         let title = t.display_title();
         let meta: Vec<String> = [t.artist.clone(), t.album.clone(), t.year.map(|y| y.to_string())].into_iter().flatten().collect();
         let meta = meta.join(" · ");
@@ -168,6 +178,7 @@ fn title_row(app: &App, ui: &mut Ui, ti: usize, st: &Status, len: Duration) {
         let meta_w = super::widgets::text_width(ui, &meta, font::BODY);
         let title_w = (room - meta_w.min(room * 0.35)).max(room * 0.5);
         let shown = fit(ui, RichText::new(&title).size(font::TITLE).color(ink.text), title_w, Sense::hover()).on_hover_text(&title);
+        hearted = super::widgets::heart_button(ui, loved).clicked();
         let rest = room - shown.rect.width() - ui.spacing().item_spacing.x;
         if rest > 40.0 {
             fit(ui, RichText::new(&meta).color(ink.muted), rest, Sense::hover()).on_hover_text(&meta);
@@ -182,6 +193,7 @@ fn title_row(app: &App, ui: &mut Ui, ti: usize, st: &Status, len: Duration) {
             ui.label(RichText::new(time).font(super::widgets::data()).color(ink.muted));
         });
     });
+    hearted
 }
 
 fn scrubber(app: &mut App, ui: &mut Ui, ti: usize, st: &Status, len: Duration) {

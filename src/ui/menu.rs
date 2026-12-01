@@ -59,14 +59,18 @@ pub(super) fn music(app: &App, ui: &mut Ui, of: Of, actions: &mut Vec<Action>, e
         item(ui, actions, Icon::Playlists, format!("Add{them} to the queue"), Action::AddToQueue(songs.clone()));
     }
 
+    let loved = app.favorite_ids();
+    let all_loved = songs.iter().all(|&t| loved.contains(&app.tracks[t].id()));
+    let text = if all_loved { format!("Take{them} out of Favorites") } else { format!("Add{them} to Favorites") };
+    item(ui, actions, if all_loved { Icon::Loved } else { Icon::Heart }, text, Action::ToggleFavorites(songs.clone()));
     ui.menu_button(format!("Add{them} to playlist"), |ui| {
-        for (i, p) in app.saved.playlists.iter().enumerate() {
+        for (i, p) in app.saved.playlists.iter().enumerate().filter(|(_, p)| !p.is_favorites()) {
             if widgets::icon_link(ui, Icon::Playlists, &p.name).clicked() {
                 actions.push(Action::AddToPlaylist(i, songs.clone()));
                 ui.close();
             }
         }
-        if !app.saved.playlists.is_empty() {
+        if app.saved.playlists.iter().any(|p| !p.is_favorites()) {
             ui.separator();
         }
         if widgets::icon_link(ui, Icon::Add, "New playlist").clicked() {
