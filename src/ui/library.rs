@@ -75,8 +75,10 @@ fn number_column(ui: &Ui, numbers: &[String]) -> f32 {
 /// A track row painted directly so columns line up like a table without any grid lines.
 /// `number`: the track number, and where the album's numbers end (`number_column`).
 /// `repeat`: an extra copy of a song the album already has. `selected`: chosen for editing tags.
+/// `loved`: among the favourites (a heart, always shown; an outline on hover otherwise).
+/// Returns the row, and whether its + and its heart were clicked.
 #[allow(clippy::too_many_arguments)]
-fn track_row(ui: &mut Ui, t: &Track, device: Player, (number, number_end): (&str, f32), show_artist: bool, playing: bool, can_add: bool, mark: Option<Mark>, repeat: bool, selected: bool) -> (egui::Response, bool) {
+fn track_row(ui: &mut Ui, t: &Track, device: Player, (number, number_end): (&str, f32), show_artist: bool, playing: bool, can_add: bool, mark: Option<Mark>, repeat: bool, selected: bool, loved: bool) -> (egui::Response, bool, bool) {
     let ink = ink(ui);
     let width = ui.available_width();
     let (rect, resp) = ui.allocate_exact_size(vec2(width, ROW_H), Sense::click_and_drag());
@@ -96,7 +98,7 @@ fn track_row(ui: &mut Ui, t: &Track, device: Player, (number, number_end): (&str
     if show_artist && let Some(a) = &t.artist {
         title = format!("{title}  ·  {a}");
     }
-    let right_cols = if device.plays(t) && !t.harmed() && !repeat { 130.0 } else { 250.0 };
+    let right_cols = if device.plays(t) && !t.harmed() && !repeat { 150.0 } else { 270.0 };
     let title_x = number_end + 14.0;
     let galley = truncated(ui, title, font.clone(), if t.plays_here() { ink.text } else { ink.muted }, width - title_x - right_cols);
     p.galley(egui::pos2(rect.left() + title_x, y - galley.size().y / 2.0), galley, ink.text);
@@ -104,6 +106,18 @@ fn track_row(ui: &mut Ui, t: &Track, device: Player, (number, number_end): (&str
     let mut x = rect.right() - 28.0;
     p.text(egui::pos2(x, y), Align2::RIGHT_CENTER, text::duration(t.duration), widgets::data(), ink.muted);
     x -= 56.0;
+    // The heart, in a column of its own between the notes and the length.
+    let heart = egui::Rect::from_center_size(egui::pos2(x - 4.0, y), vec2(16.0, ROW_H));
+    let h = ui.interact(heart, resp.id.with("heart"), Sense::click());
+    let label = if loved { "take out of Favorites" } else { "add to Favorites" };
+    widgets::name(ui, &h, egui::Role::Button, label);
+    widgets::focus_ring(ui, &h, heart, 2.0);
+    if loved || resp.hovered() || h.hovered() || h.has_focus() {
+        let color = if loved { ink.accent } else if h.hovered() { ink.text } else { ink.faint };
+        icons::paint(&p, egui::Rect::from_center_size(heart.center(), vec2(12.0, 12.0)), if loved { Icon::Loved } else { Icon::Heart }, color);
+    }
+    let hearted = h.on_hover_text(format!("{label} ({})", ui.ctx().format_shortcut(&super::keys::FAVORITE))).clicked();
+    x -= 20.0;
     if repeat {
         p.text(egui::pos2(x, y), Align2::RIGHT_CENTER, "stored twice", FontId::proportional(font::META), ink.warn);
     } else if t.harmed() || !device.plays(t) {
@@ -132,7 +146,7 @@ fn track_row(ui: &mut Ui, t: &Track, device: Player, (number, number_end): (&str
         None if repeat => resp.on_hover_text(format!("Another file in this album is the same song (same number, size and length). The card gets it once.\n{}", t.path.display())),
         None => resp,
     };
-    (resp, added)
+    (resp, added, hearted)
 }
 
 fn album_minutes(tracks: &[Track], idxs: &[usize]) -> String {
@@ -344,6 +358,7 @@ fn page(app: &mut App, ui: &mut Ui) {
     }
     let current = app.current();
     let can_add = app.active_playlist.is_some();
+    let loved = app.favorite_ids();
     let by_genre = query.filters.iter().any(|(f, wanted)| *wanted && matches!(f, crate::library::search::Filter::Genre(k) if !k.is_empty()));
     let mods = ui.input(|i| i.modifiers);
     let present: std::collections::BTreeSet<char> = app.index.artists.iter().map(|a| initial(&a.name)).collect();
@@ -575,13 +590,13 @@ fn page(app: &mut App, ui: &mut Ui) {
                             }
                             let mark = Mark::of(app.card_state.on_card.contains(&ti), app.card_state.planned.contains(&ti));
                             let selected = app.selected.contains(&ti);
-                            let (r, add) = track_row(ui, t, device, (&numbers[pos], number_end), al.various || al.title.is_none(), current == Some(ti), can_add, mark, al.is_repeat(ti), selected);
+                            let (r, add, hearted) = track_row(ui, t, device, (&numbers[pos], number_end), al.various || al.title.is_none(), current == Some(ti), can_add, mark, al.is_repeat(ti), selected, loved.contains(&t.id()));
                             shown.push(ti);
                             if scroll_to == Some(ti) {
                                 r.scroll_to_me(None);
                             }
                             let song = Place::Song(ti);
-                            if r.clicked() || r.double_clicked() || r.secondary_clicked() || add {
+                            if r.clicked() || r.double_clicked() || r.secondary_clicked() || add || hearted {
                                 clicked = Some(song.clone());
                             }
                             if searching && in_view.is_none() && ui.is_rect_visible(r.rect) {
@@ -618,6 +633,9 @@ fn page(app: &mut App, ui: &mut Ui) {
                             });
                             if add {
                                 actions.push(Action::Add(ti));
+                            }
+                            if hearted {
+                                actions.push(Action::ToggleFavorites(vec![ti]));
                             }
                         }
                     });

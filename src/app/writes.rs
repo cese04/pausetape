@@ -368,9 +368,17 @@ impl App {
         }
     }
 
-    /// Add songs to the end of a playlist, and say so (undo takes them back out).
+    /// Add songs to the end of a playlist, and say so (undo takes them back out). The favourites
+    /// take each song once.
     pub fn add_songs_to_playlist(&mut self, i: usize, songs: &[usize]) {
         let Some(name) = self.saved.playlists.get(i).map(|p| p.name.clone()) else { return };
+        if self.saved.playlists[i].is_favorites() {
+            let new: Vec<usize> = songs.iter().copied().filter(|&t| !self.is_favorite(t)).collect();
+            if !new.is_empty() {
+                self.toggle_favorites(&new);
+            }
+            return;
+        }
         let what = match songs {
             [one] => format!("“{}”", self.tracks[*one].display_title()),
             _ => format!("{} songs", songs.len()),
@@ -391,8 +399,9 @@ impl App {
     }
 
     /// Delete a playlist; a notice offers to undo it. Card setups stop putting it on their cards.
+    /// The favourites stay.
     pub fn delete_playlist(&mut self, i: usize) {
-        let Some(name) = self.saved.playlists.get(i).map(|p| p.name.clone()) else { return };
+        let Some(name) = self.saved.playlists.get(i).filter(|p| !p.is_favorites()).map(|p| p.name.clone()) else { return };
         self.remember_playlists(format!("deleting the playlist “{name}”"));
         self.saved.playlists.remove(i);
         for w in &mut self.saved.writes {
@@ -404,12 +413,17 @@ impl App {
     }
 
     /// Rename a playlist, and the setups that put it on their cards with it. A name that's empty,
-    /// or another playlist's (card folders ignore case), is refused: the old one stays.
+    /// or another playlist's (card folders ignore case), is refused: the old one stays. The
+    /// favourites keep theirs.
     pub fn rename_playlist(&mut self, i: usize, new: &str) -> bool {
         let new = new.trim();
         let Some(old) = self.saved.playlists.get(i).map(|p| p.name.clone()) else { return false };
         if new == old {
             return true;
+        }
+        if self.saved.playlists[i].is_favorites() {
+            self.notice(format!("{old} keep their name"));
+            return false;
         }
         if new.is_empty() || self.saved.playlists.iter().enumerate().any(|(j, p)| j != i && p.name.eq_ignore_ascii_case(new)) {
             self.notice(if new.is_empty() { format!("a playlist needs a name; kept “{old}”") } else { format!("there's already a playlist called “{new}”; kept “{old}”") });

@@ -129,6 +129,24 @@ pub fn icon_button(ui: &mut Ui, icon: Icon, label: &str) -> Response {
     resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(label)
 }
 
+/// The heart: filled, in the accent, on a favourite song; an outline otherwise. A click
+/// changes it (⌘L does too).
+pub fn heart_button(ui: &mut Ui, on: bool) -> Response {
+    let ink = ink(ui);
+    let label = if on { "Take out of Favorites" } else { "Add to Favorites" };
+    let (rect, resp) = ui.allocate_exact_size(vec2(ROW, ROW), Sense::click());
+    name(ui, &resp, Role::Button, label);
+    focus_ring(ui, &resp, rect, 4.0);
+    let t = heat(ui, &resp);
+    if t > 0.0 {
+        ui.painter().rect_filled(rect, 4.0, ink.hover.gamma_multiply(t));
+    }
+    let (icon, color) = if on { (Icon::Loved, ink.accent) } else { (Icon::Heart, warm(ink.muted, ink.text, t)) };
+    icons::paint(ui.painter(), rect.shrink((ROW - ICON) / 2.0 + 1.0), icon, color);
+    let tip = format!("{label} ({})", ui.ctx().format_shortcut(&super::keys::FAVORITE));
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(tip)
+}
+
 /// A fact that leads somewhere: icon and text in an outlined pill.
 pub fn chip(ui: &mut Ui, icon: Icon, text: impl Into<String>, color: Color32) -> Response {
     let ink = ink(ui);

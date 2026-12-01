@@ -1428,3 +1428,15 @@ twenty times, landing between songs and in the middle of one.
 - Checked in the screenshot demo: a search for one artist, its playing song taken as clicked,
   the search cleared; the song came back in the middle of the page, its artist open (at the end
   of the list, as far down as the list goes).
+
+### 120. Favourites (2026-11-30)
+- A heart beside every song in the library (shown on hover, filled once it's a favourite), beside
+  the title in the player, a command in every right-click menu, and ⌘L (Ctrl+L) for the songs
+  selected, or the song playing when none is: the songs go into Favorites, or out of it if
+  they're all there already. Undo takes it back, as with any playlist.
+- Favorites is a playlist like the others, first in the sidebar under a heart: it plays,
+  reorders and goes on a card the same way (ticked in the card's Setup). It's always there and
+  keeps its name, so card setups and the card's folder keep finding it; a playlist already
+  called Favorites becomes it. Each song is in it once.
+- The heart is drawn, like the other icons: two lobes and straight sides, so its outline has no
+  sharp tips. The screenshot demo marks two songs of the album playing.

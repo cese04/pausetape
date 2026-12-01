@@ -47,6 +47,9 @@ pub enum Icon {
     Discover,
     /// An arrow out of a box: opens in the browser.
     External,
+    /// A heart's outline: not among the favourites; filled: among them.
+    Heart,
+    Loved,
 }
 
 /// Paint `icon` inside `rect` (meant to be square) in `color`.
@@ -215,6 +218,31 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
             let pts = vec![at(0.44, 0.56), at(0.86, 0.14)];
             p.add(Shape::line(pts.clone(), stroke));
             p.add(head(&pts));
+        }
+        Icon::Heart | Icon::Loved => {
+            // Two round lobes, and lines from the point tangent to them (a right angle at the
+            // point, no sharp cusps for the outline to spike at). Filled as a fan from inside
+            // (every point of the outline can be seen from there), then outlined for a smooth edge.
+            let (r, cy, point) = (0.2, 0.38, (0.5, 0.86));
+            let (dx, dy): (f32, f32) = (point.0 - 0.31, point.1 - cy);
+            let side = dy.atan2(dx) + (r / dx.hypot(dy)).acos();
+            let meet = (-((r * r - 0.19f32 * 0.19).sqrt())).atan2(0.19);
+            let mut pts = vec![at(point.0, point.1)];
+            pts.extend(arc(0.31, cy, r, side, meet + 2.0 * PI));
+            pts.extend(arc(0.69, cy, r, PI - meet, 3.0 * PI - side));
+            if icon == Icon::Loved {
+                let mut mesh = egui::Mesh::default();
+                mesh.colored_vertex(at(0.5, 0.5), color);
+                for &q in &pts {
+                    mesh.colored_vertex(q, color);
+                }
+                let n = pts.len() as u32;
+                for i in 0..n {
+                    mesh.add_triangle(0, 1 + i, 1 + (i + 1) % n);
+                }
+                p.add(mesh);
+            }
+            p.add(Shape::closed_line(pts, stroke));
         }
     }
 }

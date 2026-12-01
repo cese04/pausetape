@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use crate::app::{App, Tab};
-use crate::card::playlist::Playlist;
+use crate::card::playlist::{FAVORITES, Playlist};
 
 const TABS: [(Tab, &str); 16] = [
     (Tab::Library, "folders"),
@@ -85,18 +85,21 @@ impl Shooter {
             // album stored as one file with a CUE sheet).
             let who = std::env::var("PAUSETAPE_SHOT_ARTIST").unwrap_or_else(|_| "Radiohead".into());
             let found = app.index.artists.iter().enumerate().find(|(_, a)| a.name.eq_ignore_ascii_case(&who));
+            // Favourites: the song playing and another of its album.
+            let mut loved = Vec::new();
             if let Some((ai, a)) = found {
                 // PAUSETAPE_SHOT_ALBUM=<text>: the album whose title holds it, instead.
                 let named = std::env::var("PAUSETAPE_SHOT_ALBUM").ok().and_then(|n| a.albums.iter().position(|al| al.title.as_deref().is_some_and(|t| t.to_lowercase().contains(&n.to_lowercase()))));
                 let al = named.or_else(|| a.albums.iter().position(|al| al.tracks.iter().any(|&i| app.tracks[i].cue.is_some()))).unwrap_or(0);
                 let (queue, cluster) = (a.albums[al].tracks.clone(), a.cluster);
+                loved = [1, 3].iter().filter_map(|&n| queue.get(n)).map(|&i| app.tracks[i].id()).collect();
                 app.play(queue, 1);
                 app.lookup_album(ai, al);
                 app.ask_artist_info(cluster, None);
             }
             let some: Vec<PathBuf> = app.tracks.iter().take(5).map(|t| t.id()).collect();
-            app.saved.playlists = vec![Playlist { name: "Road Trip".into(), tracks: some }];
-            app.active_playlist = Some(0);
+            app.saved.playlists = vec![Playlist { name: FAVORITES.into(), tracks: loved }, Playlist { name: "Road Trip".into(), tracks: some }];
+            app.active_playlist = Some(1);
             app.preview_tidy();
             app.filter = std::env::var("PAUSETAPE_SHOT_FILTER").unwrap_or_default();
             // PAUSETAPE_SHOT_DUPLICATES=1 opens the library on the duplicate copies.
