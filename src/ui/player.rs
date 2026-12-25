@@ -97,10 +97,11 @@ fn compact_row(app: &mut App, ui: &mut Ui, ti: usize, st: &Status, len: Duration
             }
             yes
         };
-        let (with_time, with_queue, with_volume) = (fits(time_w), fits(queue_w), fits(12.0 * S1));
+        let (with_time, with_queue, with_volume) = (fits(time_w), fits(queue_w), fits(12.0 * S1 + gap + ROW));
         let with_scrubber = room >= S6;
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if with_volume {
+                output_button(app, ui, false);
                 volume_control(app, ui, false);
             }
             if with_queue {
@@ -243,9 +244,12 @@ fn transport(app: &mut App, ui: &mut Ui, st: &Status, len: Duration) {
         ui.add_space(S2);
         queue_button(app, ui, st, len, false);
         // The volume keeps its place at the right end; the note about the cover gets what's left.
-        let volume_w = 12.0 * S1 + super::widgets::text_width(ui, "volume", font::UI) + 2.0 * S2;
+        let volume_w = 12.0 * S1 + super::widgets::text_width(ui, "volume", font::UI) + S4 + 3.0 * S2;
         ui.allocate_ui_with_layout(vec2((ui.available_width() - volume_w).max(0.0), SLOT), Layout::left_to_right(Align::Center), |ui| cover_suggestion(app, ui));
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| volume_control(app, ui, true));
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            output_button(app, ui, true);
+            volume_control(app, ui, true);
+        });
     });
 }
 
@@ -275,6 +279,54 @@ fn volume_control(app: &mut App, ui: &mut Ui, word: bool) {
     }
     if word {
         muted(ui, "volume");
+    }
+}
+
+/// The sound output, beside the volume: a click lists the outputs there are (asked for as the
+/// menu opens, so one plugged in since is there) to play through, or the system's own. In the
+/// warning colour while the one chosen is away and the system's stands in. In the full player
+/// (`large`) as tall as the cassette beside the queue.
+fn output_button(app: &mut App, ui: &mut Ui, large: bool) {
+    const DEFAULT: &str = "Like the system";
+    let stand_in = app.saved.output.is_some() && app.audio.status().stand_in;
+    let name = if app.saved.output.is_some() { app.saved.output_name.clone() } else { DEFAULT.to_lowercase() };
+    let tip = if stand_in { format!("{name} isn't connected: playing through the system's output") } else { format!("Sound output: {name}") };
+    let (side, drawn) = if large { (S4, S4 - 1.0) } else { (ROW, super::layout::ICON - 2.0) };
+    let resp = super::widgets::icon_button_with(ui, super::icons::Icon::Speaker, &tip, side, drawn, stand_in);
+    let popup = egui::Popup::from_toggle_button_response(&resp)
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClick)
+        .align(egui::RectAlign::TOP_END)
+        .gap(S1)
+        .width(280.0)
+        .frame(super::theme::dialog_frame(ui).inner_margin(egui::Margin::same(S2 as i8)));
+    // The screenshot demo shows it open (PAUSETAPE_SHOT_OUTPUT=1).
+    #[cfg(debug_assertions)]
+    let popup = if std::env::var_os("PAUSETAPE_SHOT").is_some() && std::env::var_os("PAUSETAPE_SHOT_OUTPUT").is_some() { popup.open(true) } else { popup };
+    let open = popup
+        .show(|ui| {
+            super::widgets::caps(ui, "sound output");
+            ui.add_space(S1);
+            let mut chosen = app.saved.output.clone();
+            let list = app.outputs.get_or_insert_with(crate::audio::outputs);
+            // Each choice the menu's width, its words at the left.
+            ui.with_layout(Layout::top_down_justified(Align::Min), |ui| {
+                ui.selectable_value(&mut chosen, None, DEFAULT);
+                for (id, name) in list.iter() {
+                    ui.selectable_value(&mut chosen, Some(id.clone()), name);
+                }
+                // The one chosen, while it's away, so it can be seen what stands in for what.
+                if stand_in && !list.iter().any(|(id, _)| Some(id) == app.saved.output.as_ref()) {
+                    ui.add_enabled(false, egui::Button::selectable(true, format!("{} (not connected)", app.saved.output_name)));
+                }
+            });
+            if chosen != app.saved.output {
+                let picked = chosen.and_then(|c| list.iter().find(|(id, _)| *id == c).cloned());
+                app.choose_output(picked);
+            }
+        })
+        .is_some();
+    if !open {
+        app.outputs = None;
     }
 }
 

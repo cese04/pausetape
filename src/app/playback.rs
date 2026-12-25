@@ -24,6 +24,15 @@ impl App {
         self.queue.get(self.qpos).copied()
     }
 
+    /// Play through this output (an id from `audio::outputs`, named as listed), or the system's
+    /// default; what's playing moves to it from where it is.
+    pub fn choose_output(&mut self, output: Option<(String, String)>) {
+        let (id, name) = output.unzip();
+        self.saved.output_name = name.unwrap_or_default();
+        self.saved.output = id.clone();
+        self.audio.output(id);
+    }
+
     /// Catch up with the audio thread: the song it's on, and songs it stepped over.
     pub(super) fn follow_audio(&mut self) {
         let (skipped, why) = self.audio.take_skipped();
@@ -31,7 +40,17 @@ impl App {
             let why = why.map(|w| format!(" (last: {w})")).unwrap_or_default();
             self.notice(format!("skipped {} Pausetape can't play{why}", plural_files(skipped)));
         }
-        if let Some(i) = self.audio.status().index
+        let status = self.audio.status();
+        if status.stand_in != self.stand_in {
+            self.stand_in = status.stand_in;
+            let name = &self.saved.output_name;
+            if status.stand_in {
+                self.notice(format!("{name} isn't connected: playing through the system's output until it's back"));
+            } else if self.saved.output.is_some() {
+                self.notice(format!("playing through {name} again"));
+            }
+        }
+        if let Some(i) = status.index
             && i != self.qpos
             && i < self.queue.len()
         {
