@@ -74,6 +74,10 @@ pub struct Saved {
     pub prefs: ArtistPrefs,
     pub playlists: Vec<Playlist>,
     pub volume: f32,
+    /// The sound output to play through (its id, as the system gives it), and its name to show
+    /// while it isn't there; `None` follows the system's default.
+    pub output: Option<String>,
+    pub output_name: String,
     pub theme: ThemePref,
     pub accent: crate::ui::theme::Accent,
     /// The library shows a table of albums rather than the list by artist.
@@ -120,6 +124,8 @@ impl Default for Saved {
             prefs: ArtistPrefs::default(),
             playlists: Vec::new(),
             volume: 0.8,
+            output: None,
+            output_name: String::new(),
             theme: ThemePref::System,
             accent: Default::default(),
             album_table: true,
@@ -445,6 +451,10 @@ pub struct App {
     /// Inline rename on the card tab: ("artist"/"album", key, text).
     pub card_renaming: Option<(bool, String, String)>,
     pub audio: Audio,
+    /// The sound outputs listed while the player's menu of them is open (asked for as it opens).
+    pub outputs: Option<Vec<(String, String)>>,
+    /// The system's default output was standing in for the one chosen, at the last look.
+    stand_in: bool,
     /// Counts library rebuilds, so work derived from the library knows when to redo itself.
     pub library_generation: u64,
     /// When the music folder was last read through (seconds since 1970).
@@ -492,7 +502,7 @@ impl App {
         saved.keep_favorites();
         let ctx = cc.egui_ctx.clone();
         let wake = ctx.clone();
-        let audio = Audio::spawn(move || wake.request_repaint());
+        let audio = Audio::spawn(saved.output.clone(), move || wake.request_repaint());
         audio.volume(saved.volume);
         let (tx, rx) = unbounded();
         let (watcher, asks) = unbounded();
@@ -581,6 +591,8 @@ impl App {
             picker: None,
             jump_to: None,
             volumes: Vec::new(),
+            outputs: None,
+            stand_in: false,
             mounted: None,
             last_watch: None,
             watcher,

@@ -117,15 +117,22 @@ pub fn icon(ui: &mut Ui, icon: Icon, color: Color32) {
 /// Just an icon, for compact commands (move up, remove from list). `label` says what it does,
 /// on hover and to screen readers.
 pub fn icon_button(ui: &mut Ui, icon: Icon, label: &str) -> Response {
+    icon_button_with(ui, icon, label, ROW, ICON - 2.0, false)
+}
+
+/// `icon_button` in a square `side` across, its icon `drawn` across, in the warning colour when
+/// `warn` (something it controls needs a look).
+pub fn icon_button_with(ui: &mut Ui, icon: Icon, label: &str, side: f32, drawn: f32, warn: bool) -> Response {
     let ink = ink(ui);
-    let (rect, resp) = ui.allocate_exact_size(vec2(ROW, ROW), Sense::click());
+    let (rect, resp) = ui.allocate_exact_size(vec2(side, side), Sense::click());
     name(ui, &resp, Role::Button, label);
     focus_ring(ui, &resp, rect, 4.0);
     let t = heat(ui, &resp);
     if t > 0.0 {
         ui.painter().rect_filled(rect, 4.0, ink.hover.gamma_multiply(t));
     }
-    icons::paint(ui.painter(), rect.shrink((ROW - ICON) / 2.0 + 1.0), icon, warm(ink.muted, ink.text, t));
+    let color = if warn { ink.warn } else { warm(ink.muted, ink.text, t) };
+    icons::paint(ui.painter(), Rect::from_center_size(rect.center(), vec2(drawn, drawn)), icon, color);
     resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(label)
 }
 

@@ -52,6 +52,8 @@ pub enum Icon {
     Loved,
     /// A clock: recently added.
     Recent,
+    /// A speaker cabinet, tweeter over woofer: the sound output.
+    Speaker,
 }
 
 /// Paint `icon` inside `rect` (meant to be square) in `color`.
@@ -224,6 +226,11 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
         Icon::Recent => {
             p.circle_stroke(at(0.5, 0.5), s * 0.4, stroke);
             p.add(line(&[(0.5, 0.26), (0.5, 0.5), (0.68, 0.62)]));
+        }
+        Icon::Speaker => {
+            p.add(Shape::Rect(egui::epaint::RectShape::stroke(Rect::from_min_max(at(0.18, 0.03), at(0.82, 0.97)), s * 0.1, stroke, egui::StrokeKind::Middle)));
+            p.circle_stroke(at(0.5, 0.22), s * 0.06, stroke);
+            p.circle_stroke(at(0.5, 0.65), s * 0.17, stroke);
         }
         Icon::Heart | Icon::Loved => {
             // Two round lobes, and lines from the point tangent to them (a right angle at the

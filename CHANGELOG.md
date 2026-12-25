@@ -1457,3 +1457,18 @@ twenty times, landing between songs and in the middle of one.
 - Tested on a real folder: dated at the first scan, kept through a cleared cache and a move, and
   when the library opens without a scan. Checked in the screenshot demo, its dates varied by
   hand in its own database.
+
+### 122. Choose the sound output (2026-12-25)
+- A speaker beside the volume, in the full player and the compact one, opens a menu of sound
+  outputs: *Like the system* (as before: wherever the system plays, following it as it changes)
+  or any output there is, by name: a USB DAC, headphones, a monitor's speakers. The outputs are
+  listed as the menu opens, so one plugged in since is there. The choice is kept between
+  sessions (by the id the system gives the device, not its name).
+- Choosing another output moves what's playing to it, from where it was, paused if it was.
+- When the output chosen isn't there (unplugged, switched off), the system's output stands in,
+  with a notice; the speaker turns the warning colour and the menu shows the one chosen as not
+  connected. Every 2 s the app looks for it, and moves back to it when it's there and opens,
+  with another notice.
+- Tested on macOS with a monitor, a USB DAC and the built-in speakers: each switch carried on
+  from where the song was, and an output that isn't there left the default playing
+  (`switching_output_carries_on`, ignored: it plays sound). Windows and Linux are untested.

@@ -22,6 +22,8 @@ enum Cmd {
     Toggle,
     Seek(Duration),
     Volume(f32),
+    /// Play through this output (its id, from `outputs`), or the system's default.
+    Output(Option<String>),
     Stop,
 }
 
@@ -44,6 +46,9 @@ pub struct Status {
     pub skipped: usize,
     /// Why the last of them failed to open, when it was tried.
     pub skip_reason: Option<String>,
+    /// The output chosen isn't there (unplugged, switched off): playing through the system's
+    /// default until it's back.
+    pub stand_in: bool,
 }
 
 const NO_OUTPUT: &str = "no audio output";
@@ -80,8 +85,8 @@ impl Queue {
             let mut st = shared.lock().unwrap();
             match decoded {
                 Ok(src) => {
-                    let (total, skip_reason) = (st.skipped + skipped, st.skip_reason.take());
-                    *st = Status { len: src.total_duration(), path: Some(path), index: Some(i), skipped: total, skip_reason, ..Default::default() };
+                    let (total, skip_reason, stand_in) = (st.skipped + skipped, st.skip_reason.take(), st.stand_in);
+                    *st = Status { len: src.total_duration(), path: Some(path), index: Some(i), skipped: total, skip_reason, stand_in, ..Default::default() };
                     // Decoded ahead on a thread of its own: a busy disk mustn't reach the speakers.
                     player.append(super::prefetch::Prefetch::new(src));
                     player.play();
@@ -100,27 +105,53 @@ impl Queue {
         }
         // Nothing left to play: the queue is done.
         let mut st = shared.lock().unwrap();
-        let (error, index, total, skip_reason) = (st.error.take(), st.index, st.skipped + skipped, st.skip_reason.take());
-        *st = Status { error, index, skipped: total, skip_reason, ..Default::default() };
+        let (error, index, total, skip_reason, stand_in) = (st.error.take(), st.index, st.skipped + skipped, st.skip_reason.take(), st.stand_in);
+        *st = Status { error, index, skipped: total, skip_reason, stand_in, ..Default::default() };
         wake();
     }
 }
 
-/// The audio output and its player. Where the system's default output changes (headphones
-/// plugged in), the stream follows it by itself on macOS, Windows and PipeWire; when it fails
-/// for good (a USB DAC or Bluetooth headphones gone with nothing taking over), `lost` is set and
-/// the playback thread opens the output afresh.
+/// The audio output and its player. On the system's default output, the stream follows it by
+/// itself where it changes (headphones plugged in) on macOS, Windows and PipeWire; when it fails
+/// for good (a USB DAC or Bluetooth headphones gone with nothing taking over, or the output
+/// chosen unplugged), `lost` is set and the playback thread opens an output afresh.
 struct Output {
     _sink: rodio::MixerDeviceSink,
     player: rodio::Player,
 }
 
-/// How often to try again while there's no output.
+/// How often to try again while there's no output, or to look for the chosen one while
+/// another stands in for it.
 const RETRY: Duration = Duration::from_secs(2);
 
-fn open_output(lost: &Arc<AtomicBool>, volume: f32) -> Result<Output, String> {
+/// The outputs there are to play through: (id to keep, name to show), as the system lists them.
+pub fn outputs() -> Vec<(String, String)> {
+    use rodio::cpal::traits::{DeviceTrait, HostTrait};
+    let Ok(devices) = rodio::cpal::default_host().output_devices() else { return Vec::new() };
+    devices
+        .filter_map(|d| {
+            let id = d.id().ok()?.to_string();
+            let name = d.description().map(|n| n.name().to_string()).unwrap_or_else(|_| d.to_string());
+            Some((id, name))
+        })
+        .collect()
+}
+
+/// The output with this id, if it's there.
+fn find_output(id: &str) -> Option<rodio::Device> {
+    use rodio::cpal::traits::HostTrait;
+    let id: rodio::cpal::DeviceId = id.parse().ok()?;
+    rodio::cpal::host_from_id(id.host()).ok()?.device_by_id(&id)
+}
+
+/// Open `device`, or the system's default output (which the stream then follows by itself).
+fn open_output(device: Option<rodio::Device>, lost: &Arc<AtomicBool>, volume: f32) -> Result<Output, String> {
     let flag = lost.clone();
-    let mut sink = rodio::DeviceSinkBuilder::from_default_device()
+    let builder = match device {
+        Some(d) => rodio::DeviceSinkBuilder::from_device(d),
+        None => rodio::DeviceSinkBuilder::from_default_device(),
+    };
+    let mut sink = builder
         .map_err(|e| e.to_string())?
         .with_error_callback(move |e: rodio::CpalError| {
             use rodio::CpalErrorKind as K;
@@ -139,15 +170,49 @@ fn open_output(lost: &Arc<AtomicBool>, volume: f32) -> Result<Output, String> {
     Ok(Output { _sink: sink, player })
 }
 
+/// Open the output chosen, or the default when it isn't there (or won't open); and whether the
+/// default is standing in for it.
+fn open_chosen(want: Option<&str>, lost: &Arc<AtomicBool>, volume: f32) -> Result<(Output, bool), String> {
+    if let Some(d) = want.and_then(find_output)
+        && let Ok(o) = open_output(Some(d), lost, volume)
+    {
+        return Ok((o, false));
+    }
+    open_output(None, lost, volume).map(|o| (o, want.is_some()))
+}
+
+/// Where playback stands on an output about to be let go of: (queue position, where, paused).
+fn standing(o: &Output, queue: &mut Queue, shared: &Mutex<Status>) -> Option<(usize, Duration, bool)> {
+    let index = shared.lock().unwrap().index;
+    let here = index.filter(|_| queue.live).map(|i| (i, o.player.get_pos(), o.player.is_paused()));
+    queue.live = false;
+    here
+}
+
+/// Carry on, on a newly opened output, from where playback stood.
+fn pick_up(o: &Output, from: Option<(usize, Duration, bool)>, queue: &mut Queue, shared: &Mutex<Status>, wake: &impl Fn()) {
+    let Some((i, pos, paused)) = from else { return };
+    queue.start(i, &o.player, shared, wake);
+    let _ = o.player.try_seek(pos);
+    if paused {
+        o.player.pause();
+    }
+}
+
 impl Audio {
-    pub fn spawn(wake: impl Fn() + Send + 'static) -> Self {
+    /// Start the playback thread, playing through `output` (an id from `outputs`) or the
+    /// system's default output.
+    pub fn spawn(output: Option<String>, wake: impl Fn() + Send + 'static) -> Self {
         let (tx, rx) = unbounded::<Cmd>();
         let status = Arc::new(Mutex::new(Status::default()));
         let shared = status.clone();
         thread::spawn(move || {
             let lost = Arc::new(AtomicBool::new(false));
             let mut volume = 1.0;
+            let mut want = output;
             let mut out: Option<Output> = None;
+            // The default is playing in place of the output chosen.
+            let mut stand_in = false;
             let mut tried: Option<Instant> = None;
             // What was playing when the output went: (queue position, where, paused).
             let mut resume: Option<(usize, Duration, bool)> = None;
@@ -156,29 +221,22 @@ impl Audio {
                 if lost.load(Ordering::Relaxed)
                     && let Some(o) = out.take()
                 {
-                    let index = shared.lock().unwrap().index;
-                    if let Some(i) = index.filter(|_| queue.live) {
-                        resume = Some((i, o.player.get_pos(), o.player.is_paused()));
-                    }
-                    queue.live = false;
+                    resume = standing(&o, &mut queue, &shared);
                     // Dropped before opening the next, so the old device is let go of first.
                     drop(o);
                 }
-                if out.is_none() && tried.is_none_or(|t| t.elapsed() >= RETRY) {
+                let due = tried.is_none_or(|t| t.elapsed() >= RETRY);
+                if out.is_none() && due {
                     tried = Some(Instant::now());
-                    match open_output(&lost, volume) {
-                        Ok(o) => {
-                            if let Some((i, pos, paused)) = resume.take() {
-                                queue.start(i, &o.player, &shared, &wake);
-                                let _ = o.player.try_seek(pos);
-                                if paused {
-                                    o.player.pause();
-                                }
-                            }
+                    match open_chosen(want.as_deref(), &lost, volume) {
+                        Ok((o, standing_in)) => {
+                            pick_up(&o, resume.take(), &mut queue, &shared, &wake);
+                            stand_in = standing_in;
                             let mut st = shared.lock().unwrap();
                             if st.error.as_deref().is_some_and(|e| e.starts_with(NO_OUTPUT)) {
                                 st.error = None;
                             }
+                            st.stand_in = stand_in;
                             drop(st);
                             out = Some(o);
                             wake();
@@ -190,6 +248,22 @@ impl Audio {
                                 wake();
                             }
                         }
+                    }
+                } else if stand_in && due {
+                    // The output chosen is back: open it before letting the stand-in go, so a
+                    // device that's there but won't open leaves playback as it is.
+                    tried = Some(Instant::now());
+                    if let Some(d) = want.as_deref().and_then(find_output)
+                        && let Ok(o) = open_output(Some(d), &lost, volume)
+                        && let Some(old) = out.take()
+                    {
+                        let from = standing(&old, &mut queue, &shared);
+                        drop(old);
+                        pick_up(&o, from, &mut queue, &shared, &wake);
+                        stand_in = false;
+                        shared.lock().unwrap().stand_in = false;
+                        out = Some(o);
+                        wake();
                     }
                 }
                 let cmd = rx.recv_timeout(Duration::from_millis(100));
@@ -206,6 +280,7 @@ impl Audio {
                         }
                         Ok(Cmd::Jump(i)) => resume = Some((i, Duration::ZERO, false)),
                         Ok(Cmd::Volume(v)) => volume = v,
+                        Ok(Cmd::Output(o)) => (want, tried) = (o, None),
                         Ok(Cmd::Stop) => resume = None,
                         _ => {}
                     }
@@ -233,11 +308,16 @@ impl Audio {
                         volume = v;
                         player.set_volume(v);
                     }
+                    Ok(Cmd::Output(o)) => {
+                        // Let go of this output and open that one at once, carrying on from here.
+                        (want, tried) = (o, None);
+                        lost.store(true, Ordering::Relaxed);
+                    }
                     Ok(Cmd::Stop) => {
                         player.clear();
                         queue.live = false;
                         let index = shared.lock().unwrap().index;
-                        *shared.lock().unwrap() = Status { index, ..Default::default() };
+                        *shared.lock().unwrap() = Status { index, stand_in, ..Default::default() };
                     }
                     Err(_) => {}
                 }
@@ -294,11 +374,44 @@ impl Audio {
     pub fn stop(&self) {
         let _ = self.tx.send(Cmd::Stop);
     }
+    /// Play through this output (an id from `outputs`), or the system's default; what's
+    /// playing carries on from where it is.
+    pub fn output(&self, id: Option<String>) {
+        let _ = self.tx.send(Cmd::Output(id));
+    }
 }
 
 #[cfg(test)]
 mod tests {
     use std::time::{Duration, Instant};
+
+    /// `PAUSETAPE_PLAY=<song> cargo test -- --ignored switching_output --nocapture` (plays sound)
+    /// Plays a song, moves it to each output there is and back to the default, and checks it
+    /// carries on from where it was each time rather than starting over.
+    #[test]
+    #[ignore]
+    fn switching_output_carries_on() {
+        let Some(song) = std::env::var_os("PAUSETAPE_PLAY").map(std::path::PathBuf::from) else { return };
+        let outputs = super::outputs();
+        println!("outputs: {outputs:?}");
+        let audio = super::Audio::spawn(None, || {});
+        audio.volume(0.05);
+        audio.play_queue(vec![Some((song, None))], 0);
+        std::thread::sleep(Duration::from_secs(2));
+        let mut was = audio.status().pos;
+        for id in outputs.iter().map(|(id, _)| Some(id.clone())).chain([None]) {
+            audio.output(id.clone());
+            std::thread::sleep(Duration::from_millis(1500));
+            let st = audio.status();
+            println!("{id:?}: at {:?} (was {was:?}), stand-in {}, error {:?}", st.pos, st.stand_in, st.error);
+            assert!(st.pos > was, "carried on from where it was");
+            assert!(!st.stand_in, "a listed output opens");
+            was = st.pos;
+        }
+        audio.output(Some("coreaudio:no-such-output".into()));
+        std::thread::sleep(Duration::from_millis(1500));
+        assert!(audio.status().stand_in, "an output that isn't there leaves the default standing in");
+    }
 
     /// `PAUSETAPE_PLAY=<song> cargo test -- --ignored queue_advances --nocapture` (plays sound)
     /// Queues two one-second parts of a song, plus an entry that can't play, and checks the
@@ -307,7 +420,7 @@ mod tests {
     #[ignore]
     fn queue_advances_without_ui() {
         let Some(song) = std::env::var_os("PAUSETAPE_PLAY").map(std::path::PathBuf::from) else { return };
-        let audio = super::Audio::spawn(|| {});
+        let audio = super::Audio::spawn(None, || {});
         let part = |a: u64, b: u64| Some((song.clone(), Some((Duration::from_secs(a), Some(Duration::from_secs(b))))));
         audio.play_queue(vec![part(30, 31), None, part(60, 61)], 0);
         let t = Instant::now();
