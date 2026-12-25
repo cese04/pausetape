@@ -95,6 +95,9 @@ impl App {
                         if r.errors.is_empty() { String::new() } else { format!(" · {} errors (first: {})", r.errors.len(), r.errors[0]) }
                     ));
                     playlist::remap(&mut self.saved.playlists, &r.moves);
+                    for w in &mut self.saved.writes {
+                        w.custom.remap(&r.moves);
+                    }
                     // Songs moved or retagged: the library reads them as they are now.
                     if !r.moves.is_empty() || r.tagged > 0 {
                         self.scan();

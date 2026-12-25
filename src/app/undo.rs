@@ -14,7 +14,7 @@ enum Step {
     /// refer to playlists by name, so renaming or deleting one changes them too).
     Playlists { playlists: Vec<Playlist>, open: Option<usize>, on_card: Vec<(String, BTreeSet<String>)> },
     /// What a setup puts on its card, its names and order there, by setup id.
-    Chosen { setup: String, custom: Custom },
+    Chosen { setup: String, custom: Box<Custom> },
 }
 
 pub struct Undo {
@@ -31,7 +31,7 @@ impl Undo {
 
     fn chosen(what: String, saved: &Saved) -> Undo {
         let w = &saved.writes[saved.active_write];
-        Undo { what, step: Step::Chosen { setup: w.id.clone(), custom: w.custom.clone() } }
+        Undo { what, step: Step::Chosen { setup: w.id.clone(), custom: Box::new(w.custom.clone()) } }
     }
 
     /// Put things back as they were. `Ok(true)` when the active setup's music changed; an error
@@ -50,7 +50,7 @@ impl Undo {
             }
             Step::Chosen { setup, custom } => {
                 let i = saved.writes.iter().position(|w| w.id == setup).ok_or("its card setup was deleted")?;
-                saved.writes[i].custom = custom;
+                saved.writes[i].custom = *custom;
                 Ok(i == saved.active_write)
             }
         }

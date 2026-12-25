@@ -43,6 +43,8 @@ pub(super) enum Action {
     AlbumCursor(String, usize, bool),
     /// ⌘D: these albums onto the card, or off it if they're all there.
     ToggleCard(Vec<(usize, usize)>),
+    /// Songs to the card, or off it if they all go already (a CUE album's take all of it).
+    ToggleCardSongs(Vec<usize>),
     /// Songs to the end of a playlist (by position); into a new playlist.
     AddToPlaylist(usize, Vec<usize>),
     NewPlaylistWith(Vec<usize>),
@@ -138,6 +140,7 @@ pub(super) fn apply(app: &mut App, actions: Vec<Action>) {
                 app.album_scroll_to = Some(row);
             }
             Action::ToggleCard(albums) => app.toggle_on_card(albums),
+            Action::ToggleCardSongs(songs) => app.toggle_songs_on_card(songs),
             Action::AddToPlaylist(i, songs) => app.add_songs_to_playlist(i, &songs),
             Action::ToggleFavorites(songs) => app.toggle_favorites(&songs),
             Action::ShowArtist(a) => {
