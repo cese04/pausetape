@@ -73,12 +73,15 @@ fn number_column(ui: &Ui, numbers: &[String]) -> f32 {
 }
 
 /// A track row painted directly so columns line up like a table without any grid lines.
-/// `number`: the track number, and where the album's numbers end (`number_column`).
+/// `number`: the track number, and where the album's numbers end (`number_column`). The card
+/// mark at the left is a button too, saying `card` on hover: it sends the song to the card or
+/// takes it off (a faint ring shows where while the row is pointed at). Returns the row, and
+/// whether its add, heart and card buttons were clicked.
 /// `repeat`: an extra copy of a song the album already has. `selected`: chosen for editing tags.
 /// `loved`: among the favourites (a heart, always shown; an outline on hover otherwise).
 /// Returns the row, and whether its + and its heart were clicked.
 #[allow(clippy::too_many_arguments)]
-fn track_row(ui: &mut Ui, t: &Track, device: Player, (number, number_end): (&str, f32), show_artist: bool, playing: bool, can_add: bool, mark: Option<Mark>, repeat: bool, selected: bool, loved: bool) -> (egui::Response, bool, bool) {
+fn track_row(ui: &mut Ui, t: &Track, device: Player, (number, number_end): (&str, f32), show_artist: bool, playing: bool, can_add: bool, (mark, card): (Option<Mark>, &str), repeat: bool, selected: bool, loved: bool) -> (egui::Response, bool, bool, bool) {
     let ink = ink(ui);
     let width = ui.available_width();
     let (rect, resp) = ui.allocate_exact_size(vec2(width, ROW_H), Sense::click_and_drag());
@@ -90,9 +93,20 @@ fn track_row(ui: &mut Ui, t: &Track, device: Player, (number, number_end): (&str
     let font = FontId::proportional(font::UI);
     let num_color = if playing { ink.accent } else { ink.muted };
     p.text(egui::pos2(rect.left() + number_end, y), Align2::RIGHT_CENTER, if playing { "▸" } else { number }, font.clone(), num_color);
-    if let Some(m) = mark {
-        m.paint(&p, egui::pos2(rect.left() + 6.0, y), 2.4, &ink);
+    let dot = egui::Rect::from_center_size(egui::pos2(rect.left() + 6.0, y), vec2(14.0, ROW_H));
+    let d = ui.interact(dot, resp.id.with("card"), Sense::click());
+    widgets::name(ui, &d, egui::Role::Button, card);
+    widgets::focus_ring(ui, &d, dot.shrink2(vec2(0.0, 4.0)), 4.0);
+    if d.hovered() {
+        p.circle_filled(dot.center(), 6.5, ink.hover);
     }
+    match mark {
+        Some(m) => m.paint(&p, dot.center(), 2.4, &ink),
+        None if d.hovered() || d.has_focus() => _ = p.circle_stroke(dot.center(), 2.4, Stroke::new(1.2, ink.text)),
+        None if resp.hovered() => _ = p.circle_stroke(dot.center(), 2.4, Stroke::new(1.0, ink.faint)),
+        None => {}
+    }
+    let carded = d.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(card).clicked();
 
     let mut title = t.display_title();
     if show_artist && let Some(a) = &t.artist {
@@ -146,7 +160,7 @@ fn track_row(ui: &mut Ui, t: &Track, device: Player, (number, number_end): (&str
         None if repeat => resp.on_hover_text(format!("Another file in this album is the same song (same number, size and length). The card gets it once.\n{}", t.path.display())),
         None => resp,
     };
-    (resp, added, hearted)
+    (resp, added, hearted, carded)
 }
 
 fn album_minutes(tracks: &[Track], idxs: &[usize]) -> String {
@@ -454,6 +468,7 @@ fn page(app: &mut App, ui: &mut Ui) {
                     // The album's commands, in the order they read: (icon, words, hint, what it does).
                     let no_cover = app.lacks_cover(al);
                     let chosen = app.write().custom.includes(ck, al, &artist.albums);
+                    let (some, all) = app.songs_chosen(ai, bi);
                     let mut commands: Vec<(Icon, String, String, Option<Action>)> = vec![(Icon::Play, "Play".into(), String::new(), Some(Action::Play(al.tracks.clone(), 0)))];
                     if no_cover && app.busy.is_none() {
                         commands.push((Icon::Image, "Find cover".into(), covers_hint(device, "No cover in the songs. Looks in the album's folder, then on the Cover Art Archive."), Some(Action::FindCovers(vec![(ai, bi)]))));
@@ -468,10 +483,14 @@ fn page(app: &mut App, ui: &mut Ui) {
                         let hint = format!("{} has all these songs in higher quality. It replaces this copy on the card at the next Sync.", s.label);
                         commands.push((Icon::Copy, format!("Use the {} copy", s.format), hint, Some(Action::CardAlbum(ai, better, true))));
                     }
-                    commands.push(if chosen {
-                        (Icon::Remove, "Take off the card".into(), "Takes it off the card at the next Sync.".into(), Some(Action::CardAlbum(ai, bi, false)))
+                    // Some of its songs chosen: the rest can follow, or all of it go.
+                    if some > 0 && some < all {
+                        commands.push((Icon::Add, "Send all to the card".into(), format!("{some} of its {all} songs go on the card. Sends the rest too, at the next Sync."), Some(Action::CardAlbum(ai, bi, true))));
+                    }
+                    commands.push(if some > 0 {
+                        (Icon::Remove, "Take off the card".into(), "Takes it off the card at the next Sync, every song.".into(), Some(Action::CardAlbum(ai, bi, false)))
                     } else {
-                        (Icon::Add, "Send to the card".into(), "Copies it to the card at the next Sync. Of several editions, this one goes.".into(), Some(Action::CardAlbum(ai, bi, true)))
+                        (Icon::Add, "Send to the card".into(), "Copies it to the card at the next Sync. Of several editions, this one goes. To send some of its songs, use the dot beside each.".into(), Some(Action::CardAlbum(ai, bi, true)))
                     });
                     let commands_w: f32 = commands.iter().map(|(_, words, ..)| S1 + ICON + S1 + widgets::text_width(ui, words, font::UI) + S1 + ui.spacing().item_spacing.x).sum();
                     let draw = |ui: &mut Ui, commands: &mut Vec<(Icon, String, String, Option<Action>)>, actions: &mut Vec<Action>, backwards: bool| {
@@ -589,14 +608,23 @@ fn page(app: &mut App, ui: &mut Ui) {
                                 continue;
                             }
                             let mark = Mark::of(app.card_state.on_card.contains(&ti), app.card_state.planned.contains(&ti));
+                            let card = match (t.cue.is_some(), app.write().custom.song_on(ck, al, &artist.albums, t)) {
+                                (true, true) => "Take the whole album off the card (one file with a CUE sheet: it goes whole)",
+                                (true, false) => "Send the whole album to the card (one file with a CUE sheet: it goes whole)",
+                                (false, true) => "Take this song off the card (at the next Sync)",
+                                (false, false) => "Send this song to the card, in its album's folder (at the next Sync)",
+                            };
                             let selected = app.selected.contains(&ti);
-                            let (r, add, hearted) = track_row(ui, t, device, (&numbers[pos], number_end), al.various || al.title.is_none(), current == Some(ti), can_add, mark, al.is_repeat(ti), selected, loved.contains(&t.id()));
+                            let (r, add, hearted, carded) = track_row(ui, t, device, (&numbers[pos], number_end), al.various || al.title.is_none(), current == Some(ti), can_add, (mark, card), al.is_repeat(ti), selected, loved.contains(&t.id()));
+                            if carded {
+                                actions.push(Action::ToggleCardSongs(vec![ti]));
+                            }
                             shown.push(ti);
                             if scroll_to == Some(ti) {
                                 r.scroll_to_me(None);
                             }
                             let song = Place::Song(ti);
-                            if r.clicked() || r.double_clicked() || r.secondary_clicked() || add || hearted {
+                            if r.clicked() || r.double_clicked() || r.secondary_clicked() || add || hearted || carded {
                                 clicked = Some(song.clone());
                             }
                             if searching && in_view.is_none() && ui.is_rect_visible(r.rect) {
@@ -696,7 +724,7 @@ fn song_keys(app: &App, ui: &Ui, shown: &[usize], actions: &mut Vec<Action>) {
         actions.push(Action::EditTags(app.selected.iter().copied().collect()));
     }
     if !app.selected.is_empty() && super::keys::pressed(ui, &super::keys::CARD) {
-        actions.push(Action::ToggleCard(app.albums_of(&app.selected)));
+        actions.push(Action::ToggleCardSongs(app.selected.iter().copied().collect()));
     }
 }
 
@@ -713,6 +741,10 @@ pub(super) fn album_status(app: &App, ck: &str, artist: &crate::library::groupin
         let then = if planned > 0 { "; Take over moves it into place" } else { "" };
         return (Some(Mark::ByHand), format!("{what}, copied by hand{then}"));
     }
+    // Some of its songs chosen, not all: say how many.
+    let (some, all) = app.write().custom.songs_chosen(ck, al, &artist.albums, &app.tracks);
+    let of = if some > 0 && some < all { format!("{some} of {all} songs ") } else { String::new() };
+    let leaving = there - staying;
     match (planned, there) {
         (0, 0) => (None, String::new()),
         (0, _) => {
@@ -720,8 +752,9 @@ pub(super) fn album_status(app: &App, ck: &str, artist: &crate::library::groupin
             let swapped = artist.albums.iter().any(|o| o.base_id(ck) == al.base_id(ck) && o.tracks.iter().any(|i| cs.planned.contains(i)));
             (Some(Mark::Removing), if swapped { "swapped for the other copy at the next Sync" } else { "taken off at the next Sync" }.into())
         }
-        (p, _) if staying == p => (Some(Mark::On), "on the card".into()),
-        (_, 0) => (Some(Mark::Adding), "added at the next Sync".into()),
+        (p, _) if staying == p && leaving > 0 => (Some(Mark::On), format!("{of}on the card; {} taken off at the next Sync", text::plural(leaving, "song"))),
+        (p, _) if staying == p => (Some(Mark::On), format!("{of}on the card")),
+        (_, 0) => (Some(Mark::Adding), format!("{of}added at the next Sync")),
         (p, _) => (Some(Mark::Adding), format!("{staying} of {p} on the card, the rest at the next Sync")),
     }
 }

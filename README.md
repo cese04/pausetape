@@ -35,9 +35,10 @@ _Playlists/Road Trip/01 - Artist - Title.flac   (+ Road Trip.m3u8)
 - **Leads to more of an artist's music.** Open an artist for their genres and years and links
   to buy it (Bandcamp, Qobuz, Discogs…), hear it first (Spotify, Tidal…) and find what's
   related (last.fm, Rate Your Music), from MusicBrainz.
-- **Writes to the card the way you want it.** Saved *card setups* choose which artists, albums
-  and playlists go on a card, what they're called there and in what order. Each Sync copies only
-  what changed and removes only files it put there itself.
+- **Writes to the card the way you want it.** Saved *card setups* choose which artists, albums,
+  songs and playlists go on a card, what they're called there and in what order. A song chosen
+  alone goes in its album's folder. Each Sync copies only what changed and removes only files it
+  put there itself.
 - **Other players too:** Sony Walkmans (NW-A, NW-ZX), Rockbox (iPods, Sansas…) and any other
   player or phone, each with what it plays and the folder it looks in (`MUSIC` on a Walkman),
   set per card setup. Only the Echo Mini has been checked on the player; the test card checks

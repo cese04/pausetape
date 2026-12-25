@@ -226,14 +226,17 @@ fn album(app: &mut App, ui: &mut Ui, ai: usize, bi: usize, playing: bool, action
     }
     ui.add_space(S1);
     // What can be done with it: the menu's commands, laid out.
-    let chosen = app.write().custom.includes(&ck, al, &app.index.artists[ai].albums);
+    let (some, all) = app.songs_chosen(ai, bi);
     ui.horizontal_wrapped(|ui| {
         if widgets::icon_link(ui, Icon::Play, "Play").clicked() {
             actions.push(Action::Play(tracks.clone(), 0));
         }
-        let (icon, words) = if chosen { (Icon::Remove, "Take off the card") } else { (Icon::Add, "Send to the card") };
+        if some > 0 && some < all && widgets::icon_link(ui, Icon::Add, "Send all to the card").on_hover_text(format!("{some} of its {all} songs go on the card")).clicked() {
+            actions.push(Action::CardAlbum(ai, bi, true));
+        }
+        let (icon, words) = if some > 0 { (Icon::Remove, "Take off the card") } else { (Icon::Add, "Send to the card") };
         if widgets::icon_link(ui, icon, words).clicked() {
-            actions.push(Action::CardAlbum(ai, bi, !chosen));
+            actions.push(Action::CardAlbum(ai, bi, some == 0));
         }
         if widgets::icon_link(ui, Icon::Rename, "Edit tags").clicked() {
             actions.push(Action::EditTags(tracks.clone()));

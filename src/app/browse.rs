@@ -147,12 +147,15 @@ impl App {
         out
     }
 
-    /// Whether all these albums are chosen for the active setup's card.
+    /// Whether all these albums go on the active setup's card, every song.
     pub fn all_on_card(&self, albums: &[(usize, usize)]) -> bool {
-        albums.iter().all(|&(ai, bi)| {
-            let a = &self.index.artists[ai];
-            self.write().custom.includes(&self.index.clusters[a.cluster].key, &a.albums[bi], &a.albums)
-        })
+        albums.iter().all(|&(ai, bi)| matches!(self.songs_chosen(ai, bi), (n, all) if n == all))
+    }
+
+    /// How many songs of album `bi` of artist `ai` go on the active setup's card, of how many.
+    pub fn songs_chosen(&self, ai: usize, bi: usize) -> (usize, usize) {
+        let a = &self.index.artists[ai];
+        self.write().custom.songs_chosen(&self.index.clusters[a.cluster].key, &a.albums[bi], &a.albums, &self.tracks)
     }
 
     /// Send these albums to the card, or take them off if they're all there already (⌘D).
@@ -256,6 +259,56 @@ impl App {
         rows.iter().filter(|r| self.selected_albums.contains(&r.id)).flat_map(|r| self.index.artists[r.artist].albums[r.album].tracks.iter().copied()).collect()
     }
 
+    /// These songs by album: (artist, album, its songs among them), in library order.
+    fn songs_by_album(&self, songs: &[usize]) -> Vec<(usize, usize, Vec<usize>)> {
+        let set: BTreeSet<usize> = songs.iter().copied().collect();
+        self.albums_of(&set)
+            .into_iter()
+            .map(|(ai, bi)| (ai, bi, self.index.artists[ai].albums[bi].tracks.iter().copied().filter(|t| set.contains(t)).collect()))
+            .collect()
+    }
+
+    /// Whether all these songs go on the active setup's card.
+    pub fn songs_on_card(&self, songs: &[usize]) -> bool {
+        let custom = &self.write().custom;
+        self.songs_by_album(songs).iter().all(|(ai, bi, these)| {
+            let a = &self.index.artists[*ai];
+            let ck = &self.index.clusters[a.cluster].key;
+            these.iter().all(|&t| custom.song_on(ck, &a.albums[*bi], &a.albums, &self.tracks[t]))
+        })
+    }
+
+    /// Whether any of these songs is in an album file with a CUE sheet, which goes whole.
+    pub fn songs_in_album_files(&self, songs: &[usize]) -> bool {
+        songs.iter().any(|&t| self.tracks[t].cue.is_some())
+    }
+
+    /// Send these songs to the card, or take them off if they all go already (⌘D on songs).
+    pub fn toggle_songs_on_card(&mut self, songs: Vec<usize>) {
+        if songs.is_empty() {
+            return;
+        }
+        let on = !self.songs_on_card(&songs);
+        self.card_songs(&songs, on);
+    }
+
+    /// Put songs on the card, in their albums' folders, or take them off; a song of an album file
+    /// with a CUE sheet takes its whole album.
+    pub fn card_songs(&mut self, songs: &[usize], on: bool) {
+        let what = match songs {
+            [t] if self.tracks[*t].cue.is_some() => format!("“{}”", self.tracks[*t].album.clone().unwrap_or_default()),
+            [t] => format!("“{}”", self.tracks[*t].display_title()),
+            _ => format!("{} songs", songs.len()),
+        };
+        self.remember_chosen(if on { format!("sending {what} to the card") } else { format!("taking {what} off the card") });
+        for (ai, bi, these) in self.songs_by_album(songs) {
+            let a = &self.index.artists[ai];
+            let ck = self.index.clusters[a.cluster].key.clone();
+            self.saved.writes[self.saved.active_write].custom.set_songs(&ck, &a.albums[bi], &a.albums, &self.tracks, &these, on);
+        }
+        self.chosen_changed();
+    }
+
     /// Put the selected albums on the card, or take them off.
     pub fn card_albums(&mut self, albums: &[(usize, usize)], on: bool) {
         let n = albums.len();
@@ -264,7 +317,7 @@ impl App {
         for &(ai, bi) in albums {
             let a = &self.index.artists[ai];
             let ck = self.index.clusters[a.cluster].key.clone();
-            self.saved.writes[self.saved.active_write].custom.set_album(&ck, &a.albums[bi], on);
+            self.saved.writes[self.saved.active_write].custom.set_album(&ck, &a.albums[bi], &self.tracks, on);
         }
         self.chosen_changed();
     }

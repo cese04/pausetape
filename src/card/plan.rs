@@ -5,7 +5,7 @@
 //! number ("1-03 - Title.flac" on multi-disc sets). Names come from a pattern (`card::pattern`):
 //! the album order's, or the user's own.
 
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::PathBuf;
 
 use serde::{Deserialize, Serialize};
@@ -236,6 +236,9 @@ pub struct Custom {
     pub excluded_artists: BTreeSet<String>,
     /// Albums left out of an artist chosen whole (or of everything, in old layouts).
     pub excluded_albums: BTreeSet<String>,
+    /// Songs left out of albums that go on the card, by `Track::id`. Never songs of an album
+    /// file with a CUE sheet: that goes whole or not at all.
+    pub excluded_songs: BTreeSet<PathBuf>,
     pub artist_names: BTreeMap<String, String>,
     pub album_names: BTreeMap<String, String>,
     /// Cluster key → album ids in the user's order (for `AlbumOrder::Custom`).
@@ -252,6 +255,15 @@ pub struct Custom {
 pub struct Chosen {
     pub artists: BTreeSet<String>,
     pub albums: BTreeSet<String>,
+    /// Songs chosen without their album, by `Track::id`: they go in their album's folder, as
+    /// they would with all of it, numbered as they are.
+    pub songs: BTreeSet<PathBuf>,
+}
+
+/// Whether the album is one file with a CUE sheet: it goes on a card whole or not at all, as
+/// cutting it again for every change of songs would be slow and fragile.
+pub fn whole_only(album: &AlbumNode, tracks: &[Track]) -> bool {
+    album.tracks.iter().any(|&i| tracks[i].cue.is_some())
 }
 
 impl Custom {
@@ -262,7 +274,7 @@ impl Custom {
             return;
         }
         let whole = artists.into_iter().filter(|k| !self.excluded_artists.contains(*k)).cloned().collect();
-        self.chosen = Some(Chosen { artists: whole, albums: BTreeSet::new() });
+        self.chosen = Some(Chosen { artists: whole, ..Default::default() });
         self.excluded_artists.clear();
     }
 
@@ -280,11 +292,12 @@ impl Custom {
         chosen && self.on_card(cluster_key, album, siblings)
     }
 
-    /// Put an album on the card or take it off. For one of several editions, putting it on
-    /// picks that edition.
-    pub fn set_album(&mut self, cluster_key: &str, album: &AlbumNode, on: bool) {
+    /// Put an album on the card or take it off, all its songs. For one of several editions,
+    /// putting it on picks that edition.
+    pub fn set_album(&mut self, cluster_key: &str, album: &AlbumNode, tracks: &[Track], on: bool) {
         let (id, base) = (album.id(cluster_key), album.base_id(cluster_key));
         let whole = self.whole_artist(cluster_key);
+        self.forget_songs(album, tracks);
         let c = self.chosen.get_or_insert_with(Default::default);
         if on {
             self.excluded_albums.remove(&id);
@@ -304,7 +317,10 @@ impl Custom {
     }
 
     /// Put an artist on the card whole, all albums, or take all of it off.
-    pub fn set_artist(&mut self, cluster_key: &str, albums: &[AlbumNode], on: bool) {
+    pub fn set_artist(&mut self, cluster_key: &str, albums: &[AlbumNode], tracks: &[Track], on: bool) {
+        for a in albums {
+            self.forget_songs(a, tracks);
+        }
         let c = self.chosen.get_or_insert_with(Default::default);
         for a in albums {
             c.albums.remove(&a.base_id(cluster_key));
@@ -315,6 +331,75 @@ impl Custom {
             c.artists.insert(cluster_key.to_string());
         } else {
             c.artists.remove(cluster_key);
+        }
+    }
+
+    /// Follow files moved by the organiser, so songs chosen or left out stay so (as playlists do).
+    pub fn remap(&mut self, moves: &[(PathBuf, PathBuf)]) {
+        let map: HashMap<&PathBuf, &PathBuf> = moves.iter().map(|(a, b)| (a, b)).collect();
+        let follow = |set: &mut BTreeSet<PathBuf>| *set = std::mem::take(set).into_iter().map(|p| map.get(&p).map_or(p, |&n| n.clone())).collect();
+        follow(&mut self.excluded_songs);
+        if let Some(c) = &mut self.chosen {
+            follow(&mut c.songs);
+        }
+    }
+
+    /// Song by song choices for an album, gone: it goes as a whole, or not at all.
+    fn forget_songs(&mut self, album: &AlbumNode, tracks: &[Track]) {
+        if self.excluded_songs.is_empty() && self.chosen.as_ref().is_none_or(|c| c.songs.is_empty()) {
+            return;
+        }
+        for &i in &album.tracks {
+            let id = tracks[i].id();
+            self.excluded_songs.remove(&id);
+            if let Some(c) = &mut self.chosen {
+                c.songs.remove(&id);
+            }
+        }
+    }
+
+    /// Whether this write puts this song of the album on the card: with its album, unless left
+    /// out of it, or chosen on its own. A song of an album file goes as its album does.
+    pub fn song_on(&self, cluster_key: &str, album: &AlbumNode, siblings: &[AlbumNode], t: &Track) -> bool {
+        if t.cue.is_some() {
+            return self.includes(cluster_key, album, siblings);
+        }
+        if self.includes(cluster_key, album, siblings) {
+            self.excluded_songs.is_empty() || !self.excluded_songs.contains(&t.id())
+        } else {
+            self.chosen.as_ref().is_some_and(|c| !c.songs.is_empty() && c.songs.contains(&t.id()))
+        }
+    }
+
+    /// How many of the album's songs this write puts on the card, of how many (a song stored
+    /// twice counts once).
+    pub fn songs_chosen(&self, cluster_key: &str, album: &AlbumNode, siblings: &[AlbumNode], tracks: &[Track]) -> (usize, usize) {
+        let songs = album.tracks.iter().filter(|&&i| !album.is_repeat(i));
+        songs.fold((0, 0), |(on, all), &i| (on + self.song_on(cluster_key, album, siblings, &tracks[i]) as usize, all + 1))
+    }
+
+    /// Put some songs of an album on the card, or take them off. An album file with a CUE sheet
+    /// goes whole; an album left with all its songs chosen, or none, is chosen as an album, or
+    /// not at all, so what's saved stays as simple as what's on the card.
+    pub fn set_songs(&mut self, cluster_key: &str, album: &AlbumNode, siblings: &[AlbumNode], tracks: &[Track], songs: &[usize], on: bool) {
+        if whole_only(album, tracks) {
+            self.set_album(cluster_key, album, tracks, on);
+            return;
+        }
+        let with_album = self.includes(cluster_key, album, siblings);
+        for &i in songs.iter().filter(|i| album.tracks.contains(i)) {
+            let id = tracks[i].id();
+            match (with_album, on) {
+                (true, true) => _ = self.excluded_songs.remove(&id),
+                (true, false) => _ = self.excluded_songs.insert(id),
+                (false, true) => _ = self.chosen.get_or_insert_with(Default::default).songs.insert(id),
+                (false, false) => _ = self.chosen.as_mut().map(|c| c.songs.remove(&id)),
+            }
+        }
+        match self.songs_chosen(cluster_key, album, siblings, tracks) {
+            (0, _) => self.set_album(cluster_key, album, tracks, false),
+            (n, all) if n == all => self.set_album(cluster_key, album, tracks, true),
+            _ => {}
         }
     }
 
@@ -435,13 +520,15 @@ pub fn build_plan(tracks: &[Track], index: &Index, opts: &Options, custom: &Cust
         let ordered = custom.ordered_albums(ck, &artist.albums);
         let positions = custom.positions(ck, &ordered);
         for (album, position) in ordered.into_iter().zip(positions) {
-            if !custom.includes(ck, album, &artist.albums) {
+            let on = |i: usize| custom.song_on(ck, album, &artist.albums, &tracks[i]);
+            if !custom.includes(ck, album, &artist.albums) && !album.tracks.iter().any(|&i| on(i)) {
                 continue;
             }
             let title = custom.album_name(ck, album);
-            // Songs stored twice go last, so the copy that stays gets the plain name.
-            let once = album.tracks.iter().copied().filter(|&i| !album.is_repeat(i));
-            for i in once.chain(album.repeats.iter().map(|&(c, _)| c)) {
+            // Songs stored twice go last, so the copy that stays gets the plain name; an extra
+            // copy is listed (to be left out) only where the copy that stays goes.
+            let once = album.tracks.iter().copied().filter(|&i| !album.is_repeat(i) && on(i));
+            for i in once.chain(album.repeats.iter().filter(|&&(_, kept)| on(kept)).map(|&(c, _)| c)) {
                 let t = &tracks[i];
                 let (target, skip) = match target(t, opts.rules()) {
                     _ if album.is_repeat(i) => (Target::Copy, Some(REPEAT)),
@@ -592,19 +679,87 @@ mod tests {
         let mut c = Custom { chosen: Some(Chosen::default()), ..Default::default() };
         assert!(sources(&c).is_empty());
         let later = band.albums.iter().find(|a| a.edition.as_ref().is_some_and(|e| e.rank == 1)).unwrap();
-        c.set_album("band", later, true);
+        c.set_album("band", later, &tracks, true);
         assert_eq!(sources(&c), ["/m/Band/UP {1989}/1.flac"], "that edition, not the first-ranked");
-        c.set_album("band", later, false);
+        c.set_album("band", later, &tracks, false);
         assert!(sources(&c).is_empty());
-        c.set_artist("band", &band.albums, true);
+        c.set_artist("band", &band.albums, &tracks, true);
         assert_eq!(sources(&c).len(), 2, "one edition of each album");
         let solo = band.albums.iter().find(|a| a.title.as_deref() == Some("Band")).unwrap();
-        c.set_album("band", solo, false);
+        c.set_album("band", solo, &tracks, false);
         assert_eq!(sources(&c).len(), 1, "an album left out of a whole artist");
-        c.set_album("band", solo, true);
+        c.set_album("band", solo, &tracks, true);
         assert_eq!(sources(&c).len(), 2);
-        c.set_artist("band", &band.albums, false);
+        c.set_artist("band", &band.albums, &tracks, false);
         assert!(sources(&c).is_empty());
+    }
+
+    #[test]
+    fn songs_go_with_their_album_or_on_their_own() {
+        let song = |n: u32, title: &str| Track { track: Some(n), ..at(&format!("/m/Band/Hits/{n:02} {title}.flac"), "Hits", title, 2000) };
+        let part = |n: u32| Track {
+            track: Some(n),
+            cue: Some(crate::library::cue::CueSpan { number: n, ..Default::default() }),
+            ..at("/m/Band/Live/Live.flac", "Live", &format!("Part {n}"), 2001)
+        };
+        let tracks = vec![song(1, "Intro"), song(2, "Hit"), song(3, "Skit"), part(1), part(2)];
+        let index = build(&tracks, &ArtistPrefs::default());
+        let band = &index.artists[0];
+        let hits = band.albums.iter().find(|a| a.title.as_deref() == Some("Hits")).unwrap();
+        let live = band.albums.iter().find(|a| a.title.as_deref() == Some("Live")).unwrap();
+        let by_title = |title: &str| tracks.iter().position(|t| t.title.as_deref() == Some(title)).unwrap();
+        let names = |c: &Custom| {
+            let mut v: Vec<String> = build_plan(&tracks, &index, &Options::default(), c).iter().map(|p| p.rel.file_name().unwrap().to_string_lossy().into_owned()).collect();
+            v.sort();
+            v
+        };
+        let mut c = Custom { chosen: Some(Chosen::default()), ..Default::default() };
+
+        // One song on its own goes in its album's folder, numbered as it is.
+        c.set_songs("band", hits, &band.albums, &tracks, &[by_title("Hit")], true);
+        assert_eq!(names(&c), ["02 - Hit.flac"]);
+        let rel = build_plan(&tracks, &index, &Options::default(), &c)[0].rel.clone();
+        assert_eq!(rel, ["Band", "2000 - Hits", "02 - Hit.flac"].iter().collect::<PathBuf>());
+        assert_eq!(c.songs_chosen("band", hits, &band.albums, &tracks), (1, 3));
+        assert!(!c.includes("band", hits, &band.albums), "the album isn't chosen, its song is");
+
+        // All its songs chosen one by one: the album is chosen, and nothing song by song is kept.
+        c.set_songs("band", hits, &band.albums, &tracks, &[by_title("Intro"), by_title("Skit")], true);
+        assert!(c.includes("band", hits, &band.albums));
+        assert!(c.chosen.as_ref().unwrap().songs.is_empty() && c.excluded_songs.is_empty());
+
+        // The album less a song.
+        c.set_songs("band", hits, &band.albums, &tracks, &[by_title("Skit")], false);
+        assert_eq!(names(&c), ["01 - Intro.flac", "02 - Hit.flac"]);
+        assert_eq!(c.excluded_songs.len(), 1);
+        // The whole album again: the song left out comes back.
+        c.set_album("band", hits, &tracks, true);
+        assert_eq!(names(&c).len(), 3);
+        assert!(c.excluded_songs.is_empty());
+
+        // Every song taken off one by one: the album isn't chosen any more.
+        c.set_songs("band", hits, &band.albums, &tracks, &[by_title("Intro"), by_title("Hit"), by_title("Skit")], false);
+        assert!(!c.includes("band", hits, &band.albums) && names(&c).is_empty() && c.excluded_songs.is_empty());
+
+        // A whole artist less a song; taking the artist off forgets it.
+        c.set_artist("band", &band.albums, &tracks, true);
+        c.set_songs("band", hits, &band.albums, &tracks, &[by_title("Skit")], false);
+        assert_eq!(names(&c).len(), 4, "two of Hits, both parts of Live");
+        c.set_artist("band", &band.albums, &tracks, false);
+        assert!(names(&c).is_empty() && c.excluded_songs.is_empty());
+
+        // A song of an album file with a CUE sheet takes the whole album with it, and back off.
+        c.set_songs("band", live, &band.albums, &tracks, &[by_title("Part 1")], true);
+        assert!(c.includes("band", live, &band.albums));
+        assert_eq!(names(&c).len(), 2);
+        c.set_songs("band", live, &band.albums, &tracks, &[by_title("Part 2")], false);
+        assert!(names(&c).is_empty());
+
+        // Files moved by the organiser: songs chosen and left out follow them.
+        c.set_songs("band", hits, &band.albums, &tracks, &[by_title("Hit")], true);
+        let (old, new) = (tracks[by_title("Hit")].id(), PathBuf::from("/m/Band/2000 - Hits/02 - Hit.flac"));
+        c.remap(&[(old.clone(), new.clone())]);
+        assert!(c.chosen.as_ref().unwrap().songs.contains(&new) && !c.chosen.as_ref().unwrap().songs.contains(&old));
     }
 
     #[test]

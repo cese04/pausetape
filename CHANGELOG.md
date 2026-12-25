@@ -1472,3 +1472,25 @@ twenty times, landing between songs and in the middle of one.
 - Tested on macOS with a monitor, a USB DAC and the built-in speakers: each switch carried on
   from where the song was, and an output that isn't there left the default playing
   (`switching_output_carries_on`, ignored: it plays sound). Windows and Linux are untested.
+
+### 123. Songs on the card, not only albums (2026-12-25)
+- The card mark at the left of each song in the library is a button now: a click sends the song
+  to the card, or takes it off (a faint ring shows where while the row is pointed at). The same
+  in a song's right-click menu, and ⌘D sends or takes off the songs selected (before, their
+  whole albums).
+- A song chosen alone goes in its album's folder, numbered as it is (`Artist/1997 - Album/
+  03 - Title.flac`), so the player browses it as before; a song left out of an album leaves a
+  gap in its numbers. An album with all its songs chosen one by one becomes an album chosen, and
+  one with none left isn't chosen any more, so a setup saves no more than it needs.
+- An album in part says how many of its songs go ("4 of 6 songs on the card", and in the album
+  table "4 of 6 songs"); it offers *Send all to the card* beside *Take off the card*, and in the
+  card's list its tick is half filled. Sizes count only the songs that go.
+- An album stored as one file with a CUE sheet still goes whole: a song of it sends or takes
+  off the whole album, and says so on hover. Cutting the file again for every change of songs
+  would be slow and fragile.
+- Songs chosen or left out follow their files when the organiser moves them, as playlists do.
+  Sending or taking off a whole album or artist forgets its songs' own choices.
+- Tests: the rules (`songs_go_with_their_album_or_on_their_own`) and a write to a test card,
+  where a song taken off is removed at the next Sync and a song alone lands in its album's folder
+  (`songs_taken_off_leave_the_card_and_songs_alone_go_in_their_album`). Checked in the
+  screenshot demo (`PAUSETAPE_SHOT_SONGS=<album>`), not yet on the Echo Mini.

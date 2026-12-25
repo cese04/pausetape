@@ -140,6 +140,15 @@ impl Shooter {
                     app.card_album(ai, bi, on);
                 }
             }
+            // PAUSETAPE_SHOT_SONGS=<text>: the first two songs of albums whose title contains <text>
+            // sent to the card on their own, or taken off it, in memory: albums in part.
+            if let Ok(what) = std::env::var("PAUSETAPE_SHOT_SONGS") {
+                let firsts: Vec<Vec<usize>> = app.index.artists.iter().flat_map(|a| &a.albums).filter(|al| al.title.as_deref().is_some_and(|t| t.to_lowercase().contains(&what.to_lowercase()))).map(|al| al.tracks.iter().take(2).copied().collect()).collect();
+                for songs in firsts {
+                    let on = !app.songs_on_card(&songs);
+                    app.card_songs(&songs, on);
+                }
+            }
             // PAUSETAPE_SHOT_DEVICE=stock|walkman|rockbox|other: write for that player instead of
             // RECHO, in the music folder it looks in.
             use crate::card::Device;

@@ -107,7 +107,7 @@ impl App {
         let a = &self.index.artists[artist];
         let ck = self.index.clusters[a.cluster].key.clone();
         let al = &a.albums[album];
-        self.saved.writes[self.saved.active_write].custom.set_album(&ck, al, on);
+        self.saved.writes[self.saved.active_write].custom.set_album(&ck, al, &self.tracks, on);
         self.chosen_changed();
     }
 
@@ -117,7 +117,7 @@ impl App {
         self.remember_chosen(if on { format!("sending all of {name} to the card") } else { format!("taking all of {name} off the card") });
         let a = &self.index.artists[artist];
         let ck = self.index.clusters[a.cluster].key.clone();
-        self.saved.writes[self.saved.active_write].custom.set_artist(&ck, &a.albums, on);
+        self.saved.writes[self.saved.active_write].custom.set_artist(&ck, &a.albums, &self.tracks, on);
         self.chosen_changed();
     }
 

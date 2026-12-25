@@ -167,8 +167,12 @@ pub fn show(app: &mut App, ui: &mut Ui, query: &Query, actions: &mut Vec<Action>
                 };
                 right(5, row.songs.to_string());
                 right(6, text::bytes(row.bytes));
+                let (some, all) = app.songs_chosen(row.artist, row.album);
+                let part = some > 0 && some < all;
                 let card_word = match mark {
                     None => String::new(),
+                    Some(Mark::On) if part => format!("{some} of {all} songs"),
+                    Some(Mark::Adding) if part => format!("{some} of {all} at Sync"),
                     Some(Mark::On) => "on the card".into(),
                     Some(Mark::Adding) => "added at Sync".into(),
                     Some(Mark::ByHand) => "by hand".into(),
