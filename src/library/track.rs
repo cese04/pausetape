@@ -48,6 +48,10 @@ pub struct Track {
     pub size: u64,
     /// Modification time (ns since the Unix epoch) when the tags were read.
     pub mtime: u64,
+    /// When the file came into the library (seconds since the Unix epoch; 0: not known). Kept in
+    /// the database apart from the tags (`Db::added_under`), set at every scan.
+    #[serde(skip)]
+    pub added: u64,
     /// Codec inside an MP4-family container, as its sample-entry code ("mp4a", "alac", "ec-3"…).
     /// `None` for other containers, whose codec the extension already implies.
     pub codec: Option<String>,

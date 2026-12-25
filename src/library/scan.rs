@@ -71,6 +71,11 @@ pub fn scan(root: &Path, mut db: Option<&mut Db>, force: bool, mut progress: imp
         }
         None => Default::default(),
     };
+    // When the files already known came into the library, and when the folder was last read.
+    let dated = db.as_deref().and_then(|d| d.added_under(root).ok()).unwrap_or_default();
+    let last = db.as_deref().and_then(|d| d.scanned(root).ok().flatten());
+    let mut undated: Vec<Undated> = Vec::new();
+    let mut seen: HashSet<String> = HashSet::new();
 
     let known = cached.len();
     let mut raw: Vec<Track> = Vec::new();
@@ -105,8 +110,14 @@ pub fn scan(root: &Path, mut db: Option<&mut Db>, force: bool, mut progress: imp
         if !AUDIO.contains(&ext.as_str()) {
             continue;
         }
-        let (size, mtime) = entry.metadata().map(|m| (m.len(), mtime_of(&m))).unwrap_or((0, 0));
-        let hit = cached.remove(path.to_string_lossy().as_ref()).filter(|c| !force && c.size == size && c.mtime == mtime);
+        let meta = entry.metadata().ok();
+        let (size, mtime) = meta.as_ref().map(|m| (m.len(), mtime_of(m))).unwrap_or((0, 0));
+        let key = path.to_string_lossy().into_owned();
+        if !dated.contains_key(&key) {
+            undated.push(Undated { path: key.clone(), size, mtime, born: meta.as_ref().and_then(born) });
+        }
+        let hit = cached.remove(&key).filter(|c| !force && c.size == size && c.mtime == mtime);
+        seen.insert(key);
         let t = match hit {
             Some(c) => {
                 stats.cached += 1;
@@ -135,13 +146,24 @@ pub fn scan(root: &Path, mut db: Option<&mut Db>, force: bool, mut progress: imp
     }
     // What's left in `cached` was not found on disk any more, unless part of the folder couldn't
     // be read: then it may well still be there.
-    let gone: Vec<String> = if stats.unreadable == 0 { cached.into_keys().collect() } else { Vec::new() };
+    let gone: Vec<String> = if stats.unreadable == 0 { cached.keys().cloned().collect() } else { Vec::new() };
     stats.removed = gone.len();
+    // Dates of files no longer there, with their size and modification time where known, so a
+    // file moved keeps its own.
+    let undated_gone: Vec<(String, Option<(u64, u64)>)> = if stats.unreadable == 0 {
+        dated.keys().filter(|p| !seen.contains(*p)).map(|p| (p.clone(), cached.get(p).map(|c| (c.size, c.mtime)))).collect()
+    } else {
+        Vec::new()
+    };
+    let new_dates = date_new(undated, &undated_gone, &dated, last, now());
+    let left: Vec<String> = undated_gone.into_iter().map(|(p, _)| p).collect();
     if let Some(db) = db.as_deref_mut()
-        && let Err(e) = db.update(&fresh, &gone).and_then(|()| db.record_scan(root, &sheets, stats.unreadable == 0, now()))
+        && let Err(e) = db.update(&fresh, &gone).and_then(|()| db.note_added(&new_dates, &left)).and_then(|()| db.record_scan(root, &sheets, stats.unreadable == 0, now()))
     {
         note(&mut stats, e);
     }
+    let dates: HashMap<String, u64> = dated.into_iter().chain(new_dates).collect();
+    date(&mut raw, &dates);
     finish(root, raw, &sheets, &edits, db, stats)
 }
 
@@ -160,6 +182,18 @@ pub fn load(root: &Path, db: &mut Db) -> Option<(Vec<Track>, ScanStats)> {
     let (cached, sheets, edits) = (db.tracks_under(root).ok()?, db.sheets_under(root).ok()?, db.edits_under(root).ok()?);
     let mut raw: Vec<Track> = cached.into_values().map(|c| c.track).collect();
     raw.sort_by(|a, b| a.path.cmp(&b.path));
+    let mut dates = db.added_under(root).unwrap_or_default();
+    if dates.is_empty() && !raw.is_empty() {
+        // A library from before dates were kept: dated once, by its files' own dates (looked up,
+        // not opened).
+        let undated = raw.iter().map(|t| Undated { path: t.path.to_string_lossy().into_owned(), size: t.size, mtime: t.mtime, born: std::fs::metadata(&t.path).ok().as_ref().and_then(born) }).collect();
+        let new = date_new(undated, &[], &dates, None, now());
+        if let Err(e) = db.note_added(&new, &[]) {
+            note(&mut stats, e);
+        }
+        dates = new.into_iter().collect();
+    }
+    date(&mut raw, &dates);
     stats.cached = raw.len();
     Some(finish(root, raw, &sheets, &edits, Some(db), stats))
 }
@@ -183,7 +217,7 @@ fn finish(root: &Path, raw: Vec<Track>, sheets: &[(PathBuf, Vec<u8>)], edits: &H
                     // What the file holds now, under the corrections.
                     // A correction from before genres were read leaves the file's genres alone.
                     // Damage is the file's, and may have been found after the correction.
-                    Track { dirty: true, embedded_cover: t.embedded_cover, genres: e.track.genres.clone().or(t.genres.clone()), damaged: t.damaged, damage: t.damage.clone(), ..e.track.clone() }
+                    Track { dirty: true, embedded_cover: t.embedded_cover, genres: e.track.genres.clone().or(t.genres.clone()), damaged: t.damaged, damage: t.damage.clone(), added: t.added, ..e.track.clone() }
                 }
                 Some(_) => {
                     // The file changed since the correction was made; trust the file.
@@ -202,6 +236,53 @@ fn finish(root: &Path, raw: Vec<Track>, sheets: &[(PathBuf, Vec<u8>)], edits: &H
         note(&mut stats, e);
     }
     (tracks, stats)
+}
+
+/// A file the library hasn't dated yet: path, size, modification time (ns), and when the file
+/// was made (seconds), where the system knows.
+struct Undated {
+    path: String,
+    size: u64,
+    mtime: u64,
+    born: Option<u64>,
+}
+
+/// When each file not dated yet came into the library (seconds since 1970). A folder dated for
+/// the first time goes by the files' own dates, so a library already there doesn't all read as
+/// added today. After that: a file that left a path for another (one gone with the same size and
+/// modification time) keeps its date; else it's dated when it was made, if that's since the last
+/// scan (copied or downloaded since); else now (a copy that kept an older date, as Finder's do).
+fn date_new(undated: Vec<Undated>, gone: &[(String, Option<(u64, u64)>)], dated: &HashMap<String, u64>, last: Option<u64>, now: u64) -> Vec<(String, u64)> {
+    let first = dated.is_empty() || last.is_none();
+    let moved: HashMap<(u64, u64), u64> = gone.iter().filter_map(|(p, same)| Some(((*same)?, *dated.get(p)?))).collect();
+    undated
+        .into_iter()
+        .map(|f| {
+            let own = f.born.unwrap_or(f.mtime / 1_000_000_000).min(now);
+            let at = if first {
+                own
+            } else if let Some(&at) = moved.get(&(f.size, f.mtime)) {
+                at
+            } else if last.is_some_and(|l| f.born.is_some_and(|b| b > l && b <= now)) {
+                own
+            } else {
+                now
+            };
+            (f.path, at)
+        })
+        .collect()
+}
+
+/// When a file was made (seconds since 1970), where the system knows.
+fn born(meta: &std::fs::Metadata) -> Option<u64> {
+    meta.created().ok().and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok()).map(|d| d.as_secs())
+}
+
+/// Give each track the date its file came into the library.
+fn date(tracks: &mut [Track], dates: &HashMap<String, u64>) {
+    for t in tracks {
+        t.added = dates.get(t.path.to_string_lossy().as_ref()).copied().unwrap_or(0);
+    }
 }
 
 fn now() -> u64 {
@@ -371,6 +452,29 @@ fn artists_from_known(tracks: &mut [Track]) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn files_are_dated_when_they_came_into_the_library() {
+        const S: u64 = 1_000_000_000;
+        let file = |path: &str, size, mtime_s: u64, born| Undated { path: path.into(), size, mtime: mtime_s * S, born };
+        let now = 10_000;
+        // The first time: the files' own dates (made, else modified), never later than now.
+        let got = date_new(vec![file("/m/a.flac", 1, 300, Some(200)), file("/m/b.flac", 2, 400, None), file("/m/c.flac", 3, 1, Some(20_000))], &[], &HashMap::new(), None, now);
+        assert_eq!(got, [("/m/a.flac".into(), 200), ("/m/b.flac".into(), 400), ("/m/c.flac".into(), now)]);
+        // After that, last read at 5000.
+        let dated: HashMap<String, u64> = [("/m/old.flac".to_string(), 1234), ("/m/a.flac".to_string(), 200)].into();
+        let gone = [("/m/old.flac".to_string(), Some((7, 900 * S)))];
+        let got = date_new(
+            vec![file("/m/moved.flac", 7, 900, Some(100)), file("/m/new.flac", 8, 6000, Some(6000)), file("/m/kept-date.flac", 9, 100, Some(100))],
+            &gone,
+            &dated,
+            Some(5000),
+            now,
+        );
+        assert_eq!(got[0], ("/m/moved.flac".into(), 1234), "a file moved keeps its date");
+        assert_eq!(got[1], ("/m/new.flac".into(), 6000), "made since the last scan: then");
+        assert_eq!(got[2], ("/m/kept-date.flac".into(), now), "a copy that kept an old date: when found");
+    }
 
     fn inferred(rel: &str) -> Track {
         let root = Path::new("/music");

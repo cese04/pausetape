@@ -1440,3 +1440,20 @@ twenty times, landing between songs and in the middle of one.
   called Favorites becomes it. Each song is in it once.
 - The heart is drawn, like the other icons: two lobes and straight sides, so its outline has no
   sharp tips. The screenshot demo marks two songs of the album playing.
+
+### 121. Recently added (2026-12-01)
+- The library remembers when each file came into it, and the album table has an *Added*
+  column ("today", "4 days ago", "3 months ago"; an album counts from its latest file). In the
+  sidebar, *Recently added* opens the table latest first, with how many albums came in the last
+  30 days.
+- The dates are kept in the library database apart from the cached tags, so a change of
+  database layout or *Forget stored tags* (Settings) doesn't lose them. A library already there
+  is dated once by its files' own dates (when each was made), so it doesn't all read as added
+  today; this happens when it's next opened, without reading the files. After that, a file
+  found new is dated when it was made if that's since the folder was last read (downloaded or
+  copied in since), else when it was found (a copy that kept an older date, as Finder's do). A
+  file moved to another folder (one gone with the same size and modification time) keeps its
+  date.
+- Tested on a real folder: dated at the first scan, kept through a cleared cache and a move, and
+  when the library opens without a scan. Checked in the screenshot demo, its dates varied by
+  hand in its own database.
