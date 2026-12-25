@@ -15,17 +15,18 @@ use crate::library::search::Query;
 use super::layout::{S1, S2, row, row_wrapped, font, list_rows};
 
 /// Fixed columns: (heading, sort, width, right-aligned). Artist and album share what's left.
-const FIXED: [(&str, SortBy, f32, bool); 6] = [
+const FIXED: [(&str, SortBy, f32, bool); 7] = [
     ("year", SortBy::Year, 54.0, false),
     ("format", SortBy::Format, 130.0, false),
     ("songs", SortBy::Songs, 52.0, true),
     ("size", SortBy::Size, 92.0, true),
     ("card", SortBy::Card, 120.0, false),
     ("cover", SortBy::Cover, 56.0, false),
+    ("added", SortBy::Added, 104.0, false),
 ];
 /// Where the table is too narrow for every column, these go first, in this order (cover, size,
-/// format, year: indexes into `FIXED`), so the artist and album keep room to be read.
-const DROPPED_FIRST: [usize; 4] = [5, 3, 1, 0];
+/// format, year, added: indexes into `FIXED`), so the artist and album keep room to be read.
+const DROPPED_FIRST: [usize; 5] = [5, 3, 1, 0, 6];
 const NAMES_KEEP: f32 = 240.0;
 const MARK_W: f32 = 16.0;
 /// Space after a right-aligned number, so the next column doesn't run into it.
@@ -102,6 +103,7 @@ pub fn show(app: &mut App, ui: &mut Ui, query: &Query, actions: &mut Vec<Action>
     let drawn = list_rows(ui, compact, |ui| {
         let mods = ui.input(|i| i.modifiers);
         let current = app.current();
+        let now = crate::card::now();
         // Only the rows in view are drawn, so a row the arrow keys moved to out of view is scrolled
         // to by its position: to the top edge going up, the bottom edge going down.
         let mut area = ScrollArea::vertical().auto_shrink(false);
@@ -178,6 +180,7 @@ pub fn show(app: &mut App, ui: &mut Ui, query: &Query, actions: &mut Vec<Action>
                 } else {
                     text_at(8, "none".into(), &small, ink.warn);
                 }
+                text_at(9, text::days_ago(row.added, now), &small, ink.muted);
                 let resp = if status.is_empty() { resp } else { resp.on_hover_text(status) };
                 if resp.clicked() || resp.double_clicked() || resp.secondary_clicked() {
                     clicked = Some(Place::Album(row.id.clone()));

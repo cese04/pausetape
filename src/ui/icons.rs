@@ -50,6 +50,8 @@ pub enum Icon {
     /// A heart's outline: not among the favourites; filled: among them.
     Heart,
     Loved,
+    /// A clock: recently added.
+    Recent,
 }
 
 /// Paint `icon` inside `rect` (meant to be square) in `color`.
@@ -218,6 +220,10 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
             let pts = vec![at(0.44, 0.56), at(0.86, 0.14)];
             p.add(Shape::line(pts.clone(), stroke));
             p.add(head(&pts));
+        }
+        Icon::Recent => {
+            p.circle_stroke(at(0.5, 0.5), s * 0.4, stroke);
+            p.add(line(&[(0.5, 0.26), (0.5, 0.5), (0.68, 0.62)]));
         }
         Icon::Heart | Icon::Loved => {
             // Two round lobes, and lines from the point tangent to them (a right angle at the

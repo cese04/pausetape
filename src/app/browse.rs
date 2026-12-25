@@ -17,6 +17,8 @@ pub enum SortBy {
     Size,
     Card,
     Cover,
+    /// When the album came into the library (its latest file).
+    Added,
 }
 
 /// One album in the table.
@@ -36,6 +38,8 @@ pub struct AlbumRow {
     pub edited: bool,
     /// Every song plays on the card's player as it is.
     pub plays_on_device: bool,
+    /// When its latest file came into the library (seconds since 1970; 0: not known).
+    pub added: u64,
 }
 
 /// A song or an album of the library: where a search left off.
@@ -208,6 +212,7 @@ impl App {
                     cover: facts.cover,
                     edited: facts.tracks.iter().any(|t| t.dirty),
                     plays_on_device: facts.tracks.iter().all(|t| device.plays(t)),
+                    added: al.tracks.iter().map(|&i| self.tracks[i].added).max().unwrap_or(0),
                 });
             }
         }
@@ -223,6 +228,7 @@ impl App {
                 SortBy::Size => x.bytes.cmp(&y.bytes),
                 SortBy::Card => (x.card.on, x.card.chosen, x.card.changing).cmp(&(y.card.on, y.card.chosen, y.card.changing)),
                 SortBy::Cover => x.cover.cmp(&y.cover),
+                SortBy::Added => x.added.cmp(&y.added),
             };
             let o = if by == SortBy::Artist { key(x).cmp(&key(y)) } else { o.then_with(|| key(x).cmp(&key(y))) };
             if descending { o.reverse() } else { o }
@@ -230,12 +236,18 @@ impl App {
         rows
     }
 
+    /// Albums that came into the library in the last `days` days.
+    pub fn albums_added_within(&self, days: u64) -> usize {
+        let since = crate::card::now().saturating_sub(days * 86_400);
+        self.index.artists.iter().flat_map(|a| &a.albums).filter(|al| al.tracks.iter().any(|&i| self.tracks[i].added >= since)).count()
+    }
+
     /// Click a column heading: sort by it, or turn the order around.
     pub fn sort_albums(&mut self, by: SortBy) {
         self.album_sort = match self.album_sort {
             (b, d) if b == by => (by, !d),
-            // Numbers read best largest first.
-            _ => (by, matches!(by, SortBy::Songs | SortBy::Size)),
+            // Numbers read best largest first, and dates latest first.
+            _ => (by, matches!(by, SortBy::Songs | SortBy::Size | SortBy::Added)),
         };
     }
 

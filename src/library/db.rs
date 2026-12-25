@@ -92,6 +92,10 @@ impl Db {
              CREATE TABLE IF NOT EXISTS sheets (
                  path TEXT PRIMARY KEY,
                  data BLOB                -- the sheet's bytes; empty in rows from before they were kept
+             );
+             CREATE TABLE IF NOT EXISTS added (
+                 path TEXT PRIMARY KEY,
+                 at   INTEGER NOT NULL    -- seconds since 1970 when the file came into the library
              );",
         )?;
         let has_data: bool = conn.prepare("SELECT 1 FROM pragma_table_info('sheets') WHERE name = 'data'")?.exists([])?;
@@ -301,6 +305,32 @@ impl Db {
         Ok(())
     }
 
+    /// When each file inside `root` came into the library (seconds since 1970), by path string.
+    /// Not a cache: kept through schema changes and `clear`, as corrections are.
+    pub fn added_under(&self, root: &Path) -> Result<HashMap<String, u64>> {
+        let (low, high) = prefix_range(root);
+        let mut stmt = self.conn.prepare("SELECT path, at FROM added WHERE path >= ?1 AND path < ?2")?;
+        let rows = stmt.query_map(params![low, high], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)? as u64)))?;
+        Ok(rows.collect::<rusqlite::Result<_>>()?)
+    }
+
+    /// Remember when files came into the library, and forget the dates of files gone.
+    pub fn note_added(&mut self, new: &[(String, u64)], gone: &[String]) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        {
+            let mut put = tx.prepare("INSERT OR REPLACE INTO added (path, at) VALUES (?1, ?2)")?;
+            for (path, at) in new {
+                put.execute(params![path, *at as i64])?;
+            }
+            let mut del = tx.prepare("DELETE FROM added WHERE path = ?1")?;
+            for p in gone {
+                del.execute(params![p])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
     pub fn clear(&mut self) -> Result<()> {
         // Folders are read through again too: what they hold is no longer stored.
         self.conn.execute_batch("DELETE FROM tracks; DELETE FROM folders;")?;
@@ -365,6 +395,33 @@ mod tests {
         std::fs::write(&song, b"a fresh copy of the audio").unwrap();
         let t = scan(&music, Some(&mut db), false, |_| {}).0.remove(0);
         assert!(!t.harmed());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn songs_keep_the_date_they_came_into_the_library() {
+        use crate::library::scan;
+        let root = std::env::temp_dir().join(format!("pausetape-test-added-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let music = root.join("music");
+        let song = music.join("Muse/Absolution/01 - Intro.mp3");
+        std::fs::create_dir_all(song.parent().unwrap()).unwrap();
+        std::fs::write(&song, b"intro").unwrap();
+        let mut db = Db::open(&root.join("library.sqlite3")).unwrap();
+        let first = scan(&music, Some(&mut db), false, |_| {}).0[0].added;
+        assert!(first > 0, "dated at the first scan");
+        // Pretend it came long ago; a schema change (the cache cleared) and rescans keep that.
+        db.conn.execute("UPDATE added SET at = 1000", []).unwrap();
+        db.clear().unwrap();
+        assert_eq!(scan(&music, Some(&mut db), false, |_| {}).0[0].added, 1000);
+        // Moved to another folder, it keeps its date; opened without a scan, too.
+        let moved = music.join("Muse/2003 - Absolution/01 - Intro.mp3");
+        std::fs::create_dir_all(moved.parent().unwrap()).unwrap();
+        std::fs::rename(&song, &moved).unwrap();
+        let tracks = scan(&music, Some(&mut db), false, |_| {}).0;
+        assert_eq!((tracks.len(), tracks[0].added), (1, 1000));
+        assert_eq!(scan::load(&music, &mut db).unwrap().0[0].added, 1000);
+        assert_eq!(db.added_under(&music).unwrap().len(), 1, "the old path forgotten");
         let _ = std::fs::remove_dir_all(&root);
     }
 

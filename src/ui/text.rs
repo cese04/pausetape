@@ -11,6 +11,24 @@ pub fn duration(d: Duration) -> String {
 }
 
 /// "8,192".
+/// How many days ago a moment was (seconds since 1970), roughly, for dates kept long: "today",
+/// "3 days ago", "2 months ago". Empty for 0, not known. (`ago` is for the last hours.)
+pub fn days_ago(then: u64, now: u64) -> String {
+    if then == 0 {
+        return String::new();
+    }
+    let days = now.saturating_sub(then) / 86_400;
+    let n = |k: u64, unit: &str| if k == 1 { format!("1 {unit} ago") } else { format!("{k} {unit}s ago") };
+    match days {
+        0 => "today".into(),
+        1 => "yesterday".into(),
+        2..=13 => n(days, "day"),
+        14..=59 => n(days / 7, "week"),
+        60..=729 => n(days / 30, "month"),
+        _ => n(days / 365, "year"),
+    }
+}
+
 pub fn count(n: usize) -> String {
     let s = n.to_string();
     let mut out = String::new();
@@ -113,6 +131,15 @@ pub fn plural(n: usize, word: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn dates_kept_long_read_in_days_weeks_months_years() {
+        let d = 86_400;
+        let now = 1000 * d;
+        let ago = |days: u64| super::days_ago(now - days * d, now);
+        assert_eq!([ago(0), ago(1), ago(5), ago(20), ago(90), ago(800)], ["today", "yesterday", "5 days ago", "2 weeks ago", "3 months ago", "2 years ago"]);
+        assert_eq!(super::days_ago(0, now), "", "not known");
+    }
+
     #[test]
     fn shorten_keeps_both_ends() {
         assert_eq!(super::shorten("short", 10), "short");
