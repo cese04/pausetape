@@ -1501,3 +1501,15 @@ twenty times, landing between songs and in the middle of one.
   where a song taken off is removed at the next Sync and a song alone lands in its album's folder
   (`songs_taken_off_leave_the_card_and_songs_alone_go_in_their_album`). Checked in the
   screenshot demo (`PAUSETAPE_SHOT_SONGS=<album>`), not yet on the Echo Mini.
+
+### 124. `serde_json` 1.0.157, for RUSTSEC-2026-0649, -0650 and -0659 (2026-12-25)
+- Three advisories in `serde_json` 1.0.154. The one that matters here: a reply built to nest
+  through `RawValue` got past the nesting limit and could overflow the stack while being read as
+  a `Value`, which is how the replies of MusicBrainz and LRCLIB are read, so a server answering
+  in bad faith could have ended the program. The other two (a `RawValue` taken from a map
+  without checking it, and a bad error message for a map with `bool` keys) Pausetape doesn't
+  reach.
+- `serde`, `serde_core`, `serde_derive` (1.0.230), `owned_ttf_parser` (0.25.3) and
+  `pin-project-lite` (0.2.19) had been yanked, which fails the dependency check too; `cookie`
+  0.18.4 for RUSTSEC-2026-0594, though no build of Pausetape compiles it. Only `Cargo.lock`
+  changes; `cargo deny` and `cargo audit` pass.
