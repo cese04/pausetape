@@ -92,9 +92,15 @@ impl Shooter {
                 let named = std::env::var("PAUSETAPE_SHOT_ALBUM").ok().and_then(|n| a.albums.iter().position(|al| al.title.as_deref().is_some_and(|t| t.to_lowercase().contains(&n.to_lowercase()))));
                 let al = named.or_else(|| a.albums.iter().position(|al| al.tracks.iter().any(|&i| app.tracks[i].cue.is_some()))).unwrap_or(0);
                 let (queue, cluster) = (a.albums[al].tracks.clone(), a.cluster);
-                loved = [1, 3].iter().filter_map(|&n| queue.get(n)).map(|&i| app.tracks[i].id()).collect();
-                app.play(queue, 1);
-                app.lookup_album(ai, al);
+                // PAUSETAPE_SHOT_TRACK=<n>: the album's nth song plays (1 is the first); else the second.
+                let nth = std::env::var("PAUSETAPE_SHOT_TRACK").ok().and_then(|v| v.parse::<usize>().ok()).map_or(1, |n| n.saturating_sub(1));
+                let nth = nth.min(queue.len().saturating_sub(1));
+                loved = [nth, nth + 2].iter().filter_map(|&n| queue.get(n)).map(|&i| app.tracks[i].id()).collect();
+                app.play(queue, nth);
+                // PAUSETAPE_SHOT_NO_LOOKUP=1: no MusicBrainz suggestions for the album (the artist's still come).
+                if std::env::var_os("PAUSETAPE_SHOT_NO_LOOKUP").is_none() {
+                    app.lookup_album(ai, al);
+                }
                 app.ask_artist_info(cluster, None);
             }
             let some: Vec<PathBuf> = app.tracks.iter().take(5).map(|t| t.id()).collect();
@@ -281,6 +287,9 @@ impl Shooter {
             app.filter = if TABS[n].1 == "covers" { "cover:no".into() } else { filter };
             if TABS[n].1 == "albums" {
                 app.selected_albums = app.album_rows(&app.query()).iter().skip(2).take(2).map(|r| r.id.clone()).collect();
+            } else {
+                // Not carried into the shots after it (the card's table shares the selection).
+                app.selected_albums.clear();
             }
             match TABS[n].1 {
                 "tageditor" => app.edit_tags(app.queue.clone()),

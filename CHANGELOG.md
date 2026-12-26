@@ -1418,6 +1418,13 @@ twenty times, landing between songs and in the middle of one.
   changes nothing). Checked on the folder browser, in both faces at 64 px, and that no other
   glyph changed.
 
+### 118. Screenshots of real albums, for posts (2026-11-29)
+- `scripts/showcase-shots.py` takes the demo's shots of albums copied to `/Users/Shared/Music`,
+  as PNG, for posts and announcements; the website's stay made-up. The demo can now choose
+  which song plays (`PAUSETAPE_SHOT_TRACK`) and leave out the album's MusicBrainz lookup
+  (`PAUSETAPE_SHOT_NO_LOOKUP`), so the lyrics fill the details panel; and the albums selected
+  for the album-table shot no longer stay selected in the card's view that follows.
+
 ### 119. Clearing the search keeps your place (2026-11-30)
 - Clearing the search (the ✕, Esc, deleting the words, a quick filter or a saved search) used to
   leave the library wherever its scroll happened to be, often far from what was just found. It
