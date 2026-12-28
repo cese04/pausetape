@@ -8,6 +8,15 @@
 [advisories]
 unmaintained = "workspace"
 yanked = "deny"
+# zbus before 6.9 stops reading from D-Bus at a message whose header has a field it doesn't know
+# (RUSTSEC-2026-0724). Only Linux builds have zbus, through egui's accessibility (accesskit_unix)
+# and the media keys (souvlaki); both ask for zbus 5, even in their latest versions, so nothing
+# can be updated yet. At worst another program of the same user cuts Pausetape off from the
+# session bus: screen readers and the media keys stop until it's restarted. Take this out as soon
+# as accesskit_unix and souvlaki move to zbus 6.9 or later.
+ignore = [
+    { id = "RUSTSEC-2026-0724", reason = "zbus 6.9 not yet usable: accesskit_unix and souvlaki ask for zbus 5" },
+]
 
 # Permissive licences, plus MPL-2.0 (symphonia, the decoders: copyleft per file, fine to ship
 # unmodified) and the fonts' licences (OFL, Ubuntu Font Licence) for the ones egui embeds.

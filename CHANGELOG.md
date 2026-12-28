@@ -1595,3 +1595,13 @@ twenty times, landing between songs and in the middle of one.
   rate it takes. Checked in the screenshot demo (`PAUSETAPE_SHOT_SETTINGS_AT=<points>`
   scrolls Settings). Windows and Linux are untested: in Windows' shared mode the system may
   convert to its own rate whatever is chosen.
+
+### 129. RUSTSEC-2026-0724 (`zbus`) let through, for now (2026-12-27)
+- `zbus` before 6.9 stops reading from D-Bus when a message's header has a field it doesn't
+  know, so another program of the same user could cut Pausetape off from the session bus: screen
+  readers and the media keys would stop until it's restarted. Only Linux builds have `zbus`,
+  through egui's accessibility (`accesskit_unix`) and the media keys (`souvlaki`), and both ask
+  for `zbus` 5, even in their latest versions; it came in with egui's accessibility before 0.3.0.
+- Nothing can be updated yet, so `deny.toml` lets this advisory through, with why, until both
+  move to `zbus` 6.9 or later. `cargo deny` passes again, here and in the Monday check once 0.3.0
+  is on `main`.
