@@ -1589,7 +1589,9 @@ twenty times, landing between songs and in the middle of one.
   rate (at 96 kHz, the Mac mini's speakers took 96 only that way).
 - Tests: the rate asked for each choice (`the_rate_asked_for_follows_the_choice`), and, with
   sound, the output following a 44.1 and a 96 kHz song and then staying at 48 kHz with the same
-  song playing on (`rates_follow_songs_or_stay_as_chosen`, ignored; it puts the output's rate
-  back as it found it). Checked in the screenshot demo (`PAUSETAPE_SHOT_SETTINGS_AT=<points>`
+  song playing on (`rates_follow_songs_or_stay_as_chosen`, ignored; through the system's output
+  or else the first that takes both rates, as a display may not; it puts the output's rate back
+  as it found it). Through a display that takes only 44.1 and 48 kHz, a 96 kHz song stays at a
+  rate it takes. Checked in the screenshot demo (`PAUSETAPE_SHOT_SETTINGS_AT=<points>`
   scrolls Settings). Windows and Linux are untested: in Windows' shared mode the system may
   convert to its own rate whatever is chosen.

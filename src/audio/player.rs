@@ -753,20 +753,28 @@ mod tests {
     }
 
     /// `PAUSETAPE_RATES=<song at 44.1 kHz>,<song at 96 kHz> cargo test -- --ignored rates --nocapture`
-    /// (plays sound, through the system's output, and sets its rate: put back as found at the
-    /// end). The output follows each song's rate, opens at a rate chosen, and says what it plays at.
+    /// (plays sound, through the system's output or else the first that takes both songs' rates,
+    /// and sets its rate: put back as found at the end). The output follows each song's rate,
+    /// opens at a rate chosen, and says what it plays at.
     #[test]
     #[ignore]
     fn rates_follow_songs_or_stay_as_chosen() {
         let Some(songs) = std::env::var("PAUSETAPE_RATES").ok() else { return };
         let songs: Vec<super::Item> = songs.split(',').map(|p| Some((std::path::PathBuf::from(p), None))).collect();
-        let audio = super::Audio::spawn(None, super::Rate::Output, || {});
+        // An output that takes 44.1 and 96 kHz: the system's, or one listed (a display's may not).
+        let takes = |o: Option<&str>| super::rates(o).contains(&44_100) && super::rates(o).contains(&96_000);
+        let listed = super::outputs().into_iter().map(|(id, _)| Some(id));
+        let Some(output) = std::iter::once(None).chain(listed).find(|o| takes(o.as_deref())) else {
+            println!("no output takes both 44.1 and 96 kHz");
+            return;
+        };
+        println!("through {output:?}, which takes {:?}", super::rates(output.as_deref()));
+        let audio = super::Audio::spawn(output, super::Rate::Output, || {});
         audio.volume(0.05);
         let settle = || std::thread::sleep(Duration::from_millis(1200));
         settle();
         let found = audio.status().rate.expect("an output");
         println!("the output's own rate: {found}");
-        println!("it takes {:?}", super::rates(None));
         audio.rate(super::Rate::Song);
         audio.play_queue(songs, 0);
         settle();
