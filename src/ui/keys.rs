@@ -36,6 +36,8 @@ pub fn list(ctx: &egui::Context) -> Vec<(String, &'static str)> {
         ("Space".into(), "play or pause"),
         ("← →".into(), "back or forward 10 seconds"),
         ("N  P".into(), "next or previous song"),
+        ("S".into(), "shuffle the queue, or put it back in order"),
+        ("R".into(), "repeat the queue, then the song, then neither"),
         ("Tab".into(), "move between controls; Space or Enter presses the one with the ring"),
         (format!("{}  {}  {}", f(&ZOOM_IN), f(&ZOOM_OUT), f(&ZOOM_RESET)), "larger or smaller text, or as designed (also in Settings)"),
     ]

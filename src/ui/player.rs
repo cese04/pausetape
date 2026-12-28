@@ -10,7 +10,8 @@ use super::text;
 use super::theme::ink;
 use super::widgets::{Media, media_button, muted};
 use crate::app::App;
-use crate::audio::Status;
+use crate::audio::{Repeat, Status};
+use super::icons::Icon;
 use super::layout::{ROW, S1, S2, S3, S4, S5, S6, row, font, list_rows};
 
 /// Every transport button sits in a slot this tall, so different sizes share one centre line.
@@ -253,9 +254,17 @@ fn transport(app: &mut App, ui: &mut Ui, st: &Status, len: Duration) {
     });
 }
 
-/// Previous, play/pause and next: `small` across, play `large`.
+/// Shuffle, previous, play/pause, next and repeat: `small` across, play `large`.
 fn buttons(app: &mut App, ui: &mut Ui, st: &Status, small: f32, large: f32) {
     let slot = large.max(SLOT.min(MINI));
+    // The two modes beside the transport, as tall as previous and next, their icons as large
+    // as those buttons' glyphs.
+    let (side, drawn) = (small, (small * 0.56).max(super::layout::ICON - 2.0));
+    let shuffle = app.saved.shuffle;
+    let tip = if shuffle { "Shuffle: on (S). The queue goes back to its own order when it's turned off" } else { "Shuffle (S): the rest of the queue in an order of chance" };
+    if super::widgets::toggle_button(ui, Icon::Shuffle, tip, side, slot, drawn, shuffle).clicked() {
+        app.set_shuffle(!shuffle);
+    }
     if media_button(ui, Media::Previous, small, slot, false).on_hover_text("Previous (P)").clicked() {
         app.prev();
     }
@@ -263,10 +272,19 @@ fn buttons(app: &mut App, ui: &mut Ui, st: &Status, small: f32, large: f32) {
     let toggle = media_button(ui, if playing { Media::Pause } else { Media::Play }, large, slot, true).on_hover_text("Play / pause (Space)");
     if toggle.clicked() {
         // After the queue ended there is nothing loaded: start the current track again.
-        if st.path.is_none() { app.play(app.queue.clone(), app.qpos) } else { app.audio.toggle() }
+        if st.path.is_none() { app.play_again() } else { app.audio.toggle() }
     }
     if media_button(ui, Media::Next, small, slot, false).on_hover_text("Next (N)").clicked() {
         app.next();
+    }
+    let repeat = app.saved.repeat;
+    let (icon, tip) = match repeat {
+        Repeat::Off => (Icon::Repeat, "Repeat (R): the queue again after its last song"),
+        Repeat::All => (Icon::Repeat, "Repeating the queue (R). Again: this song only"),
+        Repeat::One => (Icon::RepeatOne, "Repeating this song (R). Again: no repeating"),
+    };
+    if super::widgets::toggle_button(ui, icon, tip, side, slot, drawn, repeat != Repeat::Off).clicked() {
+        app.set_repeat(repeat.next());
     }
 }
 
@@ -494,22 +512,32 @@ fn cover_suggestion(app: &mut App, ui: &mut Ui) {
     }
 }
 
-/// Space, ←/→ seek 10 s, N/P for next/previous, unless typing in a field. While a control
+/// Space, ←/→ seek 10 s, N/P for next/previous, S for shuffle, R for repeat, unless typing in a
+/// field. While a control
 /// has the keyboard's focus (Tab), Space presses it and the arrows move between controls.
 fn keyboard(app: &mut App, ui: &Ui, st: &Status, len: Duration) {
     if ui.ctx().egui_wants_keyboard_input() {
         return;
     }
     let focused = ui.ctx().memory(|m| m.focused().is_some());
-    let (space, left, right, n, prev) = ui.input(|i| {
+    let plain = |i: &egui::InputState, k| i.key_pressed(k) && !i.modifiers.command && !i.modifiers.alt;
+    let (space, left, right, n, prev, shuffle, repeat) = ui.input(|i| {
         (
             i.key_pressed(egui::Key::Space),
             i.key_pressed(egui::Key::ArrowLeft),
             i.key_pressed(egui::Key::ArrowRight),
             i.key_pressed(egui::Key::N),
             i.key_pressed(egui::Key::P),
+            plain(i, egui::Key::S),
+            plain(i, egui::Key::R),
         )
     });
+    if shuffle {
+        app.set_shuffle(!app.saved.shuffle);
+    }
+    if repeat {
+        app.set_repeat(app.saved.repeat.next());
+    }
     if space && !focused {
         app.audio.toggle();
     }

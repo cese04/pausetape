@@ -182,6 +182,15 @@ impl Shooter {
                 let next: Vec<usize> = other.tracks.iter().take(2).copied().collect();
                 app.play_next(&next);
             }
+            // PAUSETAPE_SHOT_SHUFFLE=1: the queue shuffled; PAUSETAPE_SHOT_REPEAT=all|one.
+            if std::env::var_os("PAUSETAPE_SHOT_SHUFFLE").is_some() {
+                app.set_shuffle(true);
+            }
+            match std::env::var("PAUSETAPE_SHOT_REPEAT").as_deref() {
+                Ok("all") => app.set_repeat(crate::audio::Repeat::All),
+                Ok("one") => app.set_repeat(crate::audio::Repeat::One),
+                _ => {}
+            }
             // PAUSETAPE_SHOT_PROBLEMS=1: a tag write's problems, with long paths, above the library.
             if std::env::var_os("PAUSETAPE_SHOT_PROBLEMS").is_some() {
                 let long = "writing /Volumes/Elements/Music/Lamp - 東京ユートピア通信 (2011)/03 - Jesus bleibet meine Freude [Herz und Mund und Tat und Leben BWV 147].mp3: Permission denied (os error 13)";
