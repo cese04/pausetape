@@ -24,7 +24,37 @@ enum Cmd {
     Volume(f32),
     /// Play through this output (its id, from `outputs`), or the system's default.
     Output(Option<String>),
+    Repeat(Repeat),
     Stop,
+}
+
+/// What happens when a song ends: the next (and silence after the last), the next and the first
+/// again after the last, or the same song again.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
+pub enum Repeat {
+    #[default]
+    Off,
+    All,
+    One,
+}
+
+impl Repeat {
+    /// Off, all, one, off: the order a click goes through.
+    pub fn next(self) -> Repeat {
+        match self {
+            Repeat::Off => Repeat::All,
+            Repeat::All => Repeat::One,
+            Repeat::One => Repeat::Off,
+        }
+    }
+}
+
+/// The queue positions to try, in order, for playing from `from` in a queue `len` long: to the
+/// end, then (`wrap`, repeating all) from the start up to where it began. Each once, so a queue
+/// where nothing plays ends.
+fn tries(from: usize, len: usize, wrap: bool) -> impl Iterator<Item = usize> {
+    let from = from.min(len);
+    (from..len).chain(0..if wrap { from } else { 0 })
 }
 
 /// One entry of the play queue: a file, or a song's part of an album file. `None` for an entry
@@ -64,6 +94,7 @@ struct Queue {
     items: Vec<Item>,
     /// A song is loaded and hasn't reported its end yet.
     live: bool,
+    repeat: Repeat,
 }
 
 impl Queue {
@@ -72,7 +103,7 @@ impl Queue {
         player.clear();
         self.live = false;
         let mut skipped = 0;
-        for i in from..self.items.len() {
+        for i in tries(from, self.items.len(), self.repeat == Repeat::All) {
             let Some((path, span)) = self.items[i].clone() else {
                 skipped += 1;
                 continue;
@@ -216,7 +247,7 @@ impl Audio {
             let mut tried: Option<Instant> = None;
             // What was playing when the output went: (queue position, where, paused).
             let mut resume: Option<(usize, Duration, bool)> = None;
-            let mut queue = Queue { items: Vec::new(), live: false };
+            let mut queue = Queue { items: Vec::new(), live: false, repeat: Repeat::Off };
             loop {
                 if lost.load(Ordering::Relaxed)
                     && let Some(o) = out.take()
@@ -281,6 +312,7 @@ impl Audio {
                         Ok(Cmd::Jump(i)) => resume = Some((i, Duration::ZERO, false)),
                         Ok(Cmd::Volume(v)) => volume = v,
                         Ok(Cmd::Output(o)) => (want, tried) = (o, None),
+                        Ok(Cmd::Repeat(r)) => queue.repeat = r,
                         Ok(Cmd::Stop) => resume = None,
                         _ => {}
                     }
@@ -313,6 +345,7 @@ impl Audio {
                         (want, tried) = (o, None);
                         lost.store(true, Ordering::Relaxed);
                     }
+                    Ok(Cmd::Repeat(r)) => queue.repeat = r,
                     Ok(Cmd::Stop) => {
                         player.clear();
                         queue.live = false;
@@ -328,7 +361,8 @@ impl Audio {
                 }
                 // A failed output stops taking samples without emptying: only a real end moves on.
                 if queue.live && player.empty() && !lost.load(Ordering::Relaxed) {
-                    let next = shared.lock().unwrap().index.map_or(0, |i| i + 1);
+                    let at = shared.lock().unwrap().index;
+                    let next = if queue.repeat == Repeat::One { at.unwrap_or(0) } else { at.map_or(0, |i| i + 1) };
                     queue.start(next, player, &shared, &wake);
                 }
             }
@@ -374,6 +408,10 @@ impl Audio {
     pub fn stop(&self) {
         let _ = self.tx.send(Cmd::Stop);
     }
+    /// What happens when a song ends: see `Repeat`.
+    pub fn repeat(&self, r: Repeat) {
+        let _ = self.tx.send(Cmd::Repeat(r));
+    }
     /// Play through this output (an id from `outputs`), or the system's default; what's
     /// playing carries on from where it is.
     pub fn output(&self, id: Option<String>) {
@@ -384,6 +422,16 @@ impl Audio {
 #[cfg(test)]
 mod tests {
     use std::time::{Duration, Instant};
+
+    #[test]
+    fn repeating_all_goes_round_once() {
+        let v = |from, len, wrap| super::tries(from, len, wrap).collect::<Vec<_>>();
+        assert_eq!(v(2, 4, false), [2, 3]);
+        assert_eq!(v(2, 4, true), [2, 3, 0, 1], "on from the start, up to where it began");
+        assert_eq!(v(4, 4, false), Vec::<usize>::new(), "past the end: nothing");
+        assert_eq!(v(4, 4, true), [0, 1, 2, 3], "past the end, repeating: from the start");
+        assert_eq!(v(0, 0, true), Vec::<usize>::new());
+    }
 
     /// `PAUSETAPE_PLAY=<song> cargo test -- --ignored switching_output --nocapture` (plays sound)
     /// Plays a song, moves it to each output there is and back to the default, and checks it
@@ -411,6 +459,45 @@ mod tests {
         audio.output(Some("coreaudio:no-such-output".into()));
         std::thread::sleep(Duration::from_millis(1500));
         assert!(audio.status().stand_in, "an output that isn't there leaves the default standing in");
+    }
+
+    /// `PAUSETAPE_PLAY=<song> cargo test -- --ignored repeating --nocapture` (plays sound)
+    /// Two one-second parts of a song: repeating all goes back to the first after the second,
+    /// repeating one plays the same part again.
+    #[test]
+    #[ignore]
+    fn repeating_all_and_one() {
+        let Some(song) = std::env::var_os("PAUSETAPE_PLAY").map(std::path::PathBuf::from) else { return };
+        let audio = super::Audio::spawn(None, || {});
+        audio.volume(0.05);
+        let part = |a: u64| Some((song.clone(), Some((Duration::from_secs(a), Some(Duration::from_secs(a + 1))))));
+        let watch = |secs: u64| {
+            let (t, mut seen) = (Instant::now(), Vec::new());
+            while t.elapsed() < Duration::from_secs(secs) {
+                let st = audio.status();
+                // Each start of a part: its index, when the position is back near the start.
+                if st.path.is_some() && st.pos < Duration::from_millis(150) && seen.last() != Some(&st.index) {
+                    seen.push(st.index);
+                }
+                if st.pos > Duration::from_millis(300) && seen.last().is_some() {
+                    seen.push(None);
+                }
+                seen.dedup();
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            seen.into_iter().flatten().collect::<Vec<_>>()
+        };
+        audio.repeat(super::Repeat::All);
+        audio.play_queue(vec![part(30), part(60)], 0);
+        let all = watch(5);
+        println!("all: {all:?}");
+        assert!(all.starts_with(&[0, 1, 0]), "round again after the last");
+        audio.repeat(super::Repeat::One);
+        audio.play_queue(vec![part(30), part(60)], 1);
+        // What the status said before the new queue reached the thread doesn't count.
+        let one: Vec<usize> = watch(4).into_iter().skip_while(|&i| i != 1).collect();
+        println!("one: {one:?}");
+        assert!(one.len() >= 3 && one.iter().all(|&i| i == 1), "the same part again and again");
     }
 
     /// `PAUSETAPE_PLAY=<song> cargo test -- --ignored queue_advances --nocapture` (plays sound)

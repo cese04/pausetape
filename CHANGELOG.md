@@ -1513,3 +1513,25 @@ twenty times, landing between songs and in the middle of one.
   `pin-project-lite` (0.2.19) had been yanked, which fails the dependency check too; `cookie`
   0.18.4 for RUSTSEC-2026-0594, though no build of Pausetape compiles it. Only `Cargo.lock`
   changes; `cargo deny` and `cargo audit` pass.
+
+### 125. Shuffle and repeat (2026-12-25)
+- Beside the transport, in the full player and the compact one: **shuffle** at the left of
+  *Previous*, **repeat** at the right of *Next*. Each is in the accent with a dot beneath while
+  on, and both are kept between sessions. S and R do the same from the keyboard (listed in
+  Settings › Keyboard).
+- Shuffle puts the song playing first and every other song of the queue after it, in an order
+  of chance (those played before too, for when the queue repeats); playing an album or a
+  playlist while it's on starts from the song chosen and shuffles the rest. The queue shows the
+  order it plays in. Turning it off puts the queue back in its own order with the song playing
+  where it was; a song added meanwhile stays after the song it followed (*Play next*), or at the
+  end (*Add to the queue*). What's playing goes on through both.
+- Repeat goes from off to the whole queue (after the last song, the first again; *Next* on the
+  last and *Previous* on the first go round too) to the song playing (it starts again when it
+  ends; *Next* and *Previous* still move on), then off. The playback thread does it, so it goes
+  on while the window isn't drawn.
+- Tests: the order of tries round the queue (`repeating_all_goes_round_once`), a shuffle keeping
+  every song, the way back to the queue's own order
+  (`unshuffling_puts_songs_back_and_added_ones_after_the_song_they_followed`), and, with sound,
+  two parts of a song played round and one played again (`repeating_all_and_one`, ignored).
+  Checked in the screenshot demo (`PAUSETAPE_SHOT_SHUFFLE=1`, `PAUSETAPE_SHOT_REPEAT=all|one`),
+  in both players and both themes.

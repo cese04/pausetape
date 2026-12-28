@@ -78,6 +78,10 @@ pub struct Saved {
     /// while it isn't there; `None` follows the system's default.
     pub output: Option<String>,
     pub output_name: String,
+    /// The queue plays in an order of chance (`App::set_shuffle`).
+    pub shuffle: bool,
+    /// What happens when a song ends.
+    pub repeat: audio::Repeat,
     pub theme: ThemePref,
     pub accent: crate::ui::theme::Accent,
     /// The library shows a table of albums rather than the list by artist.
@@ -126,6 +130,8 @@ impl Default for Saved {
             volume: 0.8,
             output: None,
             output_name: String::new(),
+            shuffle: false,
+            repeat: audio::Repeat::Off,
             theme: ThemePref::System,
             accent: Default::default(),
             album_table: true,
@@ -461,6 +467,8 @@ pub struct App {
     pub library_read: Option<u64>,
     pub queue: Vec<usize>,
     pub qpos: usize,
+    /// While shuffling, the queue in its own order, to go back to (`set_shuffle`).
+    unshuffled: Option<Vec<usize>>,
     /// Waveform of the playing track, by track id.
     pub envelope: Option<(PathBuf, Vec<f32>)>,
     /// Cover of the playing track; `None` inside once looked up and none was found.
@@ -503,6 +511,7 @@ impl App {
         let ctx = cc.egui_ctx.clone();
         let wake = ctx.clone();
         let audio = Audio::spawn(saved.output.clone(), move || wake.request_repaint());
+        audio.repeat(saved.repeat);
         audio.volume(saved.volume);
         let (tx, rx) = unbounded();
         let (watcher, asks) = unbounded();
@@ -610,6 +619,7 @@ impl App {
             library_generation: 0,
             library_read: None,
             queue: Vec::new(),
+            unshuffled: None,
             qpos: 0,
             envelope: None,
             cover: None,

@@ -54,6 +54,11 @@ pub enum Icon {
     Recent,
     /// A speaker cabinet, tweeter over woofer: the sound output.
     Speaker,
+    /// Two paths crossing, each ending in an arrow: shuffle.
+    Shuffle,
+    /// A loop of two arrows: repeat the queue; with a 1 inside, the song.
+    Repeat,
+    RepeatOne,
 }
 
 /// Paint `icon` inside `rect` (meant to be square) in `color`.
@@ -231,6 +236,33 @@ pub fn paint(p: &Painter, rect: Rect, icon: Icon, color: Color32) {
             p.add(Shape::Rect(egui::epaint::RectShape::stroke(Rect::from_min_max(at(0.18, 0.03), at(0.82, 0.97)), s * 0.1, stroke, egui::StrokeKind::Middle)));
             p.circle_stroke(at(0.5, 0.22), s * 0.06, stroke);
             p.circle_stroke(at(0.5, 0.65), s * 0.17, stroke);
+        }
+        Icon::Shuffle => {
+            // Smaller heads than other arrows', so the two at the right end don't meet.
+            let small_head = |pts: &[Pos2]| {
+                let (a, b) = (pts[pts.len() - 2], pts[pts.len() - 1]);
+                let d = (b - a).normalized() * s * 0.14;
+                let n = vec2(-d.y, d.x);
+                Shape::line(vec![b - d + n, b, b - d - n], stroke)
+            };
+            let a = [at(0.08, 0.28), at(0.3, 0.28), at(0.62, 0.72), at(0.9, 0.72)];
+            let b = [at(0.08, 0.72), at(0.3, 0.72), at(0.62, 0.28), at(0.9, 0.28)];
+            for path in [a, b] {
+                p.add(Shape::line(path.to_vec(), stroke));
+                p.add(small_head(&path));
+            }
+        }
+        Icon::Repeat | Icon::RepeatOne => {
+            let top = [at(0.12, 0.6), at(0.12, 0.26), at(0.86, 0.26)];
+            let bottom = [at(0.88, 0.4), at(0.88, 0.74), at(0.14, 0.74)];
+            for path in [top, bottom] {
+                p.add(Shape::line(path.to_vec(), stroke));
+                p.add(head(&path));
+            }
+            if icon == Icon::RepeatOne {
+                // A 1 drawn in strokes, which stays legible where a figure in a font would blur.
+                p.add(line(&[(0.42, 0.44), (0.52, 0.38), (0.52, 0.62)]));
+            }
         }
         Icon::Heart | Icon::Loved => {
             // Two round lobes, and lines from the point tangent to them (a right angle at the
