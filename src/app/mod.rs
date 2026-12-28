@@ -469,6 +469,8 @@ pub struct App {
     pub qpos: usize,
     /// While shuffling, the queue in its own order, to go back to (`set_shuffle`).
     unshuffled: Option<Vec<usize>>,
+    /// The system's media keys and Now Playing; `None` where the system has none to give.
+    now_playing: Option<crate::nowplaying::NowPlaying>,
     /// Waveform of the playing track, by track id.
     pub envelope: Option<(PathBuf, Vec<f32>)>,
     /// Cover of the playing track; `None` inside once looked up and none was found.
@@ -513,6 +515,9 @@ impl App {
         let audio = Audio::spawn(saved.output.clone(), move || wake.request_repaint());
         audio.repeat(saved.repeat);
         audio.volume(saved.volume);
+        // Not in the screenshot demo, which mustn't take the system's media keys from a player.
+        let demo = cfg!(debug_assertions) && std::env::var_os("PAUSETAPE_SHOT").is_some();
+        let now_playing = if demo { None } else { crate::nowplaying::NowPlaying::start(cc, audio.remote(), ctx.clone()) };
         let (tx, rx) = unbounded();
         let (watcher, asks) = unbounded();
         {
@@ -620,6 +625,7 @@ impl App {
             library_read: None,
             queue: Vec::new(),
             unshuffled: None,
+            now_playing,
             qpos: 0,
             envelope: None,
             cover: None,

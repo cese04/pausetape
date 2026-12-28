@@ -21,8 +21,13 @@ rfd = "0.17.2"
 # Playback only: rodio's default "recording" (microphone) support is never used.
 rodio = { version = "0.23.0", default-features = false, features = ["playback", "symphonia-all"] }
 rusqlite = { version = "0.41.0", features = ["bundled"] }
+# The window's handle, which Windows' media controls are tied to (the version eframe uses).
+raw-window-handle = "0.6"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
+# The system's media keys and Now Playing (macOS), media overlay (Windows) and MPRIS (Linux,
+# through zbus, already here for accessibility, rather than libdbus).
+souvlaki = { version = "0.9.3", default-features = false, features = ["use_zbus"] }
 strsim = "0.11.1"
 trash = "5"
 ureq = { version = "3.5.0", features = ["json"] }

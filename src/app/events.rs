@@ -70,6 +70,7 @@ impl App {
                     let now: HashMap<PathBuf, usize> = self.tracks.iter().enumerate().map(|(i, t)| (t.id(), i)).collect();
                     self.queue = ids.iter().map(|id| now.get(id).copied()).collect::<Option<Vec<_>>>().unwrap_or_default();
                     self.follow_unshuffled(&now, &before);
+                    self.tell_queue();
                     self.lookups.clear();
                     // Track numbers change with a new scan.
                     self.selected.clear();

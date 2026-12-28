@@ -20,7 +20,16 @@ enum Cmd {
     Edit(Vec<Item>, Vec<Option<usize>>),
     Jump(usize),
     Toggle,
+    Play,
+    Pause,
+    /// The next song that plays, or after the last the first (repeating all) or silence.
+    Next,
+    /// The song before (stepping over those that can't play), or this one from its start once
+    /// it's past its first seconds.
+    Previous,
     Seek(Duration),
+    /// So far forward (`true`) or back from where it is.
+    SeekBy(bool, Duration),
     Volume(f32),
     /// Play through this output (its id, from `outputs`), or the system's default.
     Output(Option<String>),
@@ -84,9 +93,19 @@ pub struct Status {
 const NO_OUTPUT: &str = "no audio output";
 
 pub struct Audio {
+    remote: Remote,
+}
+
+/// A hold on the playback thread for elsewhere than the window (the system's media keys):
+/// commands, and where it stands.
+#[derive(Clone)]
+pub struct Remote {
     tx: Sender<Cmd>,
     status: Arc<Mutex<Status>>,
 }
+
+/// Past this far into a song, *Previous* starts it again rather than going to the one before.
+const RESTART_AFTER: Duration = Duration::from_secs(3);
 
 /// The playback thread's own state. It owns the queue and moves on to the next song itself, so
 /// playback continues while the window isn't drawing (hidden behind other windows, minimised).
@@ -98,6 +117,27 @@ struct Queue {
 }
 
 impl Queue {
+    /// Play on: from where it's paused, or, with nothing loaded (the queue ended, or stopped),
+    /// the song it was on from its start.
+    fn resume(&mut self, player: &rodio::Player, shared: &Mutex<Status>, wake: &impl Fn()) {
+        // The status is let go of before `start` takes it again.
+        let at = shared.lock().unwrap().index;
+        if self.live {
+            player.play();
+        } else if let Some(i) = at {
+            self.start(i, player, shared, wake);
+        }
+    }
+
+    /// Stop: nothing loaded, the place in the queue kept.
+    fn halt(&mut self, player: &rodio::Player, shared: &Mutex<Status>) {
+        player.clear();
+        self.live = false;
+        let mut st = shared.lock().unwrap();
+        let (index, stand_in) = (st.index, st.stand_in);
+        *st = Status { index, stand_in, ..Default::default() };
+    }
+
     /// Play the first entry from `from` that opens; report where the queue stands.
     fn start(&mut self, from: usize, player: &rodio::Player, shared: &Mutex<Status>, wake: &impl Fn()) {
         player.clear();
@@ -331,7 +371,7 @@ impl Audio {
                     }
                     Ok(Cmd::Jump(i)) => queue.start(i, player, &shared, &wake),
                     Ok(Cmd::Toggle) => {
-                        if player.is_paused() { player.play() } else { player.pause() }
+                        if !queue.live || player.is_paused() { queue.resume(player, &shared, &wake) } else { player.pause() }
                     }
                     Ok(Cmd::Seek(to)) => {
                         let _ = player.try_seek(to);
@@ -346,11 +386,32 @@ impl Audio {
                         lost.store(true, Ordering::Relaxed);
                     }
                     Ok(Cmd::Repeat(r)) => queue.repeat = r,
-                    Ok(Cmd::Stop) => {
-                        player.clear();
-                        queue.live = false;
-                        let index = shared.lock().unwrap().index;
-                        *shared.lock().unwrap() = Status { index, stand_in, ..Default::default() };
+                    Ok(Cmd::Stop) => queue.halt(player, &shared),
+                    Ok(Cmd::Play) => queue.resume(player, &shared, &wake),
+                    Ok(Cmd::Pause) => player.pause(),
+                    Ok(Cmd::Next) => {
+                        // Repeating all, past the last song `start` goes round to the first.
+                        let next = shared.lock().unwrap().index.map_or(0, |i| i + 1);
+                        let round = queue.repeat == Repeat::All && !queue.items.is_empty();
+                        if next < queue.items.len() || round { queue.start(next, player, &shared, &wake) } else { queue.halt(player, &shared) }
+                    }
+                    Ok(Cmd::Previous) => {
+                        let at = shared.lock().unwrap().index;
+                        let plays = |&q: &usize| queue.items[q].is_some();
+                        let mut before = at.and_then(|i| (0..i.min(queue.items.len())).rev().find(plays));
+                        // Repeating all, from the first round to the last song.
+                        if queue.repeat == Repeat::All {
+                            before = before.or_else(|| at.and_then(|i| (i + 1..queue.items.len()).rev().find(plays)));
+                        }
+                        match before {
+                            Some(q) if !queue.live || player.get_pos() <= RESTART_AFTER => queue.start(q, player, &shared, &wake),
+                            _ if queue.live => _ = player.try_seek(Duration::ZERO),
+                            _ => queue.resume(player, &shared, &wake),
+                        }
+                    }
+                    Ok(Cmd::SeekBy(forward, by)) => {
+                        let at = player.get_pos();
+                        let _ = player.try_seek(if forward { at + by } else { at.saturating_sub(by) });
                     }
                     Err(_) => {}
                 }
@@ -367,55 +428,99 @@ impl Audio {
                 }
             }
         });
-        Audio { tx, status }
+        Audio { remote: Remote { tx, status } }
+    }
+
+    /// A hold on the thread to give elsewhere (the system's media keys).
+    pub fn remote(&self) -> Remote {
+        self.remote.clone()
     }
 
     pub fn status(&self) -> Status {
-        self.status.lock().unwrap().clone()
+        self.remote.status()
     }
 
     /// How many queue entries were stepped over (undecodable, or failed to open) since last
     /// asked, and why the last one that was tried failed.
     pub fn take_skipped(&self) -> (usize, Option<String>) {
-        let mut st = self.status.lock().unwrap();
+        let mut st = self.remote.status.lock().unwrap();
         (std::mem::take(&mut st.skipped), st.skip_reason.take())
     }
 
     /// Play `items` from position `from`, then the rest in order, without the UI's help.
     pub fn play_queue(&self, items: Vec<Item>, from: usize) {
-        let _ = self.tx.send(Cmd::Queue(items, from));
+        let _ = self.remote.tx.send(Cmd::Queue(items, from));
     }
 
     /// Change the queue without stopping what plays: `moved[old]` is where each old entry went
     /// (for one taken out, where the entry before it went: playback goes on after that).
     pub fn edit_queue(&self, items: Vec<Item>, moved: Vec<Option<usize>>) {
-        let _ = self.tx.send(Cmd::Edit(items, moved));
+        let _ = self.remote.tx.send(Cmd::Edit(items, moved));
     }
 
     /// Play the queue from position `i` (stepping over entries that can't play).
     pub fn jump(&self, i: usize) {
-        let _ = self.tx.send(Cmd::Jump(i));
+        let _ = self.remote.tx.send(Cmd::Jump(i));
     }
     pub fn toggle(&self) {
-        let _ = self.tx.send(Cmd::Toggle);
+        let _ = self.remote.tx.send(Cmd::Toggle);
+    }
+    /// The next song, or after the last the first (repeating all) or silence.
+    pub fn next(&self) {
+        self.remote.next();
+    }
+    /// The song before, or this one from its start once it's past its first seconds.
+    pub fn previous(&self) {
+        self.remote.previous();
     }
     pub fn seek(&self, to: Duration) {
-        let _ = self.tx.send(Cmd::Seek(to));
+        let _ = self.remote.tx.send(Cmd::Seek(to));
     }
     pub fn volume(&self, v: f32) {
-        let _ = self.tx.send(Cmd::Volume(v));
-    }
-    pub fn stop(&self) {
-        let _ = self.tx.send(Cmd::Stop);
+        let _ = self.remote.tx.send(Cmd::Volume(v));
     }
     /// What happens when a song ends: see `Repeat`.
     pub fn repeat(&self, r: Repeat) {
-        let _ = self.tx.send(Cmd::Repeat(r));
+        let _ = self.remote.tx.send(Cmd::Repeat(r));
     }
     /// Play through this output (an id from `outputs`), or the system's default; what's
     /// playing carries on from where it is.
     pub fn output(&self, id: Option<String>) {
-        let _ = self.tx.send(Cmd::Output(id));
+        let _ = self.remote.tx.send(Cmd::Output(id));
+    }
+}
+
+impl Remote {
+    pub fn status(&self) -> Status {
+        self.status.lock().unwrap().clone()
+    }
+    fn send(&self, cmd: Cmd) {
+        let _ = self.tx.send(cmd);
+    }
+    /// Play or pause; with nothing loaded, the song the queue was on, from its start.
+    pub fn toggle(&self) {
+        self.send(Cmd::Toggle);
+    }
+    pub fn play(&self) {
+        self.send(Cmd::Play);
+    }
+    pub fn pause(&self) {
+        self.send(Cmd::Pause);
+    }
+    pub fn next(&self) {
+        self.send(Cmd::Next);
+    }
+    pub fn previous(&self) {
+        self.send(Cmd::Previous);
+    }
+    pub fn stop(&self) {
+        self.send(Cmd::Stop);
+    }
+    pub fn seek(&self, to: Duration) {
+        self.send(Cmd::Seek(to));
+    }
+    pub fn seek_by(&self, forward: bool, by: Duration) {
+        self.send(Cmd::SeekBy(forward, by));
     }
 }
 
@@ -463,7 +568,7 @@ mod tests {
 
     /// `PAUSETAPE_PLAY=<song> cargo test -- --ignored repeating --nocapture` (plays sound)
     /// Two one-second parts of a song: repeating all goes back to the first after the second,
-    /// repeating one plays the same part again.
+    /// repeating one plays the same part again; Next and Previous go round only while repeating all.
     #[test]
     #[ignore]
     fn repeating_all_and_one() {
@@ -498,6 +603,29 @@ mod tests {
         let one: Vec<usize> = watch(4).into_iter().skip_while(|&i| i != 1).collect();
         println!("one: {one:?}");
         assert!(one.len() >= 3 && one.iter().all(|&i| i == 1), "the same part again and again");
+        // Next on the last and Previous on the first go round while repeating all, not after.
+        let wait = |want: Option<usize>, live: bool| {
+            let t = Instant::now();
+            while t.elapsed() < Duration::from_secs(3) {
+                let st = audio.status();
+                if st.index == want && st.path.is_some() == live {
+                    return true;
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+            false
+        };
+        let long = |a: u64| Some((song.clone(), Some((Duration::from_secs(a), Some(Duration::from_secs(a + 10))))));
+        audio.repeat(super::Repeat::All);
+        audio.play_queue(vec![long(30), long(60)], 1);
+        assert!(wait(Some(1), true));
+        audio.next();
+        assert!(wait(Some(0), true), "next on the last: the first");
+        audio.previous();
+        assert!(wait(Some(1), true), "previous on the first: the last");
+        audio.repeat(super::Repeat::Off);
+        audio.next();
+        assert!(wait(Some(1), false), "next on the last, not repeating: silence");
     }
 
     /// `PAUSETAPE_PLAY=<song> cargo test -- --ignored queue_advances --nocapture` (plays sound)

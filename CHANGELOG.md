@@ -1532,6 +1532,29 @@ twenty times, landing between songs and in the middle of one.
 - Tests: the order of tries round the queue (`repeating_all_goes_round_once`), a shuffle keeping
   every song, the way back to the queue's own order
   (`unshuffling_puts_songs_back_and_added_ones_after_the_song_they_followed`), and, with sound,
-  two parts of a song played round and one played again (`repeating_all_and_one`, ignored).
+  two parts of a song played round and one played again, and *Next* on the last and *Previous*
+  on the first going round only while repeating all (`repeating_all_and_one`, ignored).
   Checked in the screenshot demo (`PAUSETAPE_SHOT_SHUFFLE=1`, `PAUSETAPE_SHOT_REPEAT=all|one`),
   in both players and both themes.
+
+### 126. Media keys and Now Playing (2026-12-25)
+- The keyboard's media keys and headphones' buttons play, pause, go to the next song or the one
+  before, and seek; so do the system's own controls: Now Playing in the Control Centre and the
+  menu bar on macOS, the media overlay on Windows (volume keys, the lock screen), the media
+  player of a Linux desktop (MPRIS). They show the song playing, with its artist, album,
+  length, where it is and its cover (the one waiting to be added to the songs, else the songs'
+  own, else the image beside them).
+- Both work while the window is minimised or hidden: the keys go straight to the playback
+  thread, and a thread of their own follows it to say what's on. *Next* and *Previous* in the
+  player now ask the playback thread too, so the buttons, N and P, and the keys move the same
+  way (*Previous* starts the song again past its first 3 seconds, else goes to the one before,
+  stepping over songs that can't play). Play from the keys after the queue ended starts the
+  song it was on again, as the play button does.
+- Through `souvlaki` 0.9.3 (MIT); on Linux through zbus, already in the app for accessibility,
+  rather than libdbus. The screenshot demo leaves the system's media keys alone.
+- Tests: telling a seek from playing on, cover URLs for each system, and, with sound on macOS,
+  the keys' events moving the playback thread (*Next*, *Play*/*Pause*, a seek, *Previous* both
+  ways) and the system's Now Playing showing each song with its cover
+  (`media_keys_move_playback_and_the_system_hears_of_it`, ignored). Checked that the controls
+  can live on their own thread on macOS and Windows (a type check of souvlaki for Windows) and
+  Linux (its code). Windows and Linux are untested.
