@@ -169,6 +169,31 @@ Mark each step ✅ / ❌ and note anything odd. Expected behaviour is what macOS
     ("one file + CUE sheet" under the album), and each song plays from its own start with its
     own length.
 
+New in 0.3.0:
+
+12b. **Shuffle and repeat**, beside *Previous* and *Next* (also S and R). Shuffle: the song
+    playing stays, the rest of the queue (open it from the player) is in another order; off, back
+    in its own. Repeat cycles off → the queue → the song (a dot beneath while on). Repeating the
+    queue, *Next* on the last song goes to the first and *Previous* on the first (within its first
+    3 s) to the last; repeating the song, it starts again when it ends. Both are kept after a
+    restart.
+12c. **Media keys and the system's media controls.** Windows: the keyboard's play/pause, next and
+    previous keys work, also with the window minimised; the media overlay (volume keys, or the
+    quick settings' media panel) and the lock screen show the song, artist and cover, and its
+    buttons work. Linux: the desktop's media player widget (MPRIS) does the same.
+12d. **The sound output**: the speaker icon beside the volume lists the outputs. Choosing another
+    carries on from where the song is; unplug a chosen USB DAC while playing: the system's output
+    stands in, with a notice, and the DAC is taken back when plugged in again.
+12e. **Settings › Playing and converting › Sample rate**: *like the output*, *each song's own*, or a
+    fixed rate. The line below says what the output plays at and whether the song is converted.
+    Note what it says on Windows for a 44.1 kHz and a 96 kHz song in each mode (in shared mode
+    Windows may convert to its own rate whatever is chosen); with a DAC, whether the DAC's own
+    display follows.
+12f. **Earlier messages**: after a few notices (a rescan, a change of output), the clock at the
+    right end of the status bar lists them, latest first, with how long ago; *Clear* empties it.
+12g. **Favourites** (the heart beside the playing song, or Ctrl+L) and **Recently added** in the
+    sidebar; clearing the search keeps your place in the library.
+
 ### D. Artists and MusicBrainz
 13. Library: a misspelled artist shows "≈ looks like …" under its name (the chip *artists that
     look alike* shows only those); **same artist** merges them, and Settings › Artist decisions
