@@ -31,6 +31,13 @@ impl App {
         self.saved.output_name = name.unwrap_or_default();
         self.saved.output = id.clone();
         self.audio.output(id);
+        self.rates = None;
+    }
+
+    /// Play at this sample rate (Settings); what's playing carries on at it.
+    pub fn choose_rate(&mut self, r: audio::Rate) {
+        self.saved.rate = r;
+        self.audio.rate(r);
     }
 
     /// Catch up with the audio thread: the song it's on, and songs it stepped over.

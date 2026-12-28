@@ -78,6 +78,8 @@ pub struct Saved {
     /// while it isn't there; `None` follows the system's default.
     pub output: Option<String>,
     pub output_name: String,
+    /// The sample rate the output plays at.
+    pub rate: audio::Rate,
     pub theme: ThemePref,
     pub accent: crate::ui::theme::Accent,
     /// The library shows a table of albums rather than the list by artist.
@@ -126,6 +128,7 @@ impl Default for Saved {
             volume: 0.8,
             output: None,
             output_name: String::new(),
+            rate: audio::Rate::Output,
             theme: ThemePref::System,
             accent: Default::default(),
             album_table: true,
@@ -453,6 +456,8 @@ pub struct App {
     pub audio: Audio,
     /// The sound outputs listed while the player's menu of them is open (asked for as it opens).
     pub outputs: Option<Vec<(String, String)>>,
+    /// The rates the output takes, as last asked (Settings); `None` to ask again.
+    pub rates: Option<Vec<u32>>,
     /// The system's default output was standing in for the one chosen, at the last look.
     stand_in: bool,
     /// Counts library rebuilds, so work derived from the library knows when to redo itself.
@@ -502,7 +507,7 @@ impl App {
         saved.keep_favorites();
         let ctx = cc.egui_ctx.clone();
         let wake = ctx.clone();
-        let audio = Audio::spawn(saved.output.clone(), move || wake.request_repaint());
+        let audio = Audio::spawn(saved.output.clone(), saved.rate, move || wake.request_repaint());
         audio.volume(saved.volume);
         let (tx, rx) = unbounded();
         let (watcher, asks) = unbounded();
@@ -593,6 +598,7 @@ impl App {
             volumes: Vec::new(),
             outputs: None,
             stand_in: false,
+            rates: None,
             mounted: None,
             last_watch: None,
             watcher,
