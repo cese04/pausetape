@@ -18,6 +18,17 @@ impl App {
         self.qpos = start;
         self.audio.play_queue(items, start);
         self.show_current();
+        self.tell_queue();
+    }
+
+    /// The queue's songs to the system's Now Playing, which shows whichever of them plays.
+    pub(super) fn tell_queue(&self) {
+        let Some(np) = &self.now_playing else { return };
+        let song = |&i: &usize| {
+            let t = &self.tracks[i];
+            crate::nowplaying::Song { title: t.display_title(), artist: t.artist.clone(), album: t.album.clone(), duration: t.duration, path: t.path.clone(), cover: t.cover.clone() }
+        };
+        np.set_queue(self.queue.iter().map(song).collect());
     }
 
     pub fn current(&self) -> Option<usize> {
@@ -124,6 +135,7 @@ impl App {
         self.queue = entries.iter().map(|&(t, _)| t).collect();
         self.qpos = moved.get(self.qpos).copied().flatten().unwrap_or(0);
         self.audio.edit_queue(items, moved);
+        self.tell_queue();
     }
 
     /// The queue as it is, each song with its own position: the start of an edit.
@@ -225,22 +237,16 @@ impl App {
         });
     }
 
+    /// The next song, or silence after the last. The playback thread decides, as it does for
+    /// the system's media keys, so both move the same way.
     pub fn next(&mut self) {
-        if self.qpos + 1 < self.queue.len() {
-            self.audio.jump(self.qpos + 1);
-        } else {
-            self.audio.stop();
-        }
+        self.audio.next();
     }
 
+    /// Like most players: the song before (stepping over songs that can't play here), or this
+    /// one from its start once it's past its first seconds.
     pub fn prev(&mut self) {
-        // Like most players: restart the track unless we're near its start. Going back steps
-        // over songs that can't play here, as going forward does.
-        let before = (0..self.qpos).rev().find(|&q| self.tracks[self.queue[q]].plays_here());
-        match before {
-            Some(q) if self.audio.status().pos.as_secs() <= 3 => self.audio.jump(q),
-            _ => self.audio.seek(std::time::Duration::ZERO),
-        }
+        self.audio.previous();
     }
 }
 

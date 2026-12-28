@@ -20,7 +20,16 @@ enum Cmd {
     Edit(Vec<Item>, Vec<Option<usize>>),
     Jump(usize),
     Toggle,
+    Play,
+    Pause,
+    /// The next song that plays, or silence after the last.
+    Next,
+    /// The song before (stepping over those that can't play), or this one from its start once
+    /// it's past its first seconds.
+    Previous,
     Seek(Duration),
+    /// So far forward (`true`) or back from where it is.
+    SeekBy(bool, Duration),
     Volume(f32),
     /// Play through this output (its id, from `outputs`), or the system's default.
     Output(Option<String>),
@@ -54,9 +63,19 @@ pub struct Status {
 const NO_OUTPUT: &str = "no audio output";
 
 pub struct Audio {
+    remote: Remote,
+}
+
+/// A hold on the playback thread for elsewhere than the window (the system's media keys):
+/// commands, and where it stands.
+#[derive(Clone)]
+pub struct Remote {
     tx: Sender<Cmd>,
     status: Arc<Mutex<Status>>,
 }
+
+/// Past this far into a song, *Previous* starts it again rather than going to the one before.
+const RESTART_AFTER: Duration = Duration::from_secs(3);
 
 /// The playback thread's own state. It owns the queue and moves on to the next song itself, so
 /// playback continues while the window isn't drawing (hidden behind other windows, minimised).
@@ -67,6 +86,27 @@ struct Queue {
 }
 
 impl Queue {
+    /// Play on: from where it's paused, or, with nothing loaded (the queue ended, or stopped),
+    /// the song it was on from its start.
+    fn resume(&mut self, player: &rodio::Player, shared: &Mutex<Status>, wake: &impl Fn()) {
+        // The status is let go of before `start` takes it again.
+        let at = shared.lock().unwrap().index;
+        if self.live {
+            player.play();
+        } else if let Some(i) = at {
+            self.start(i, player, shared, wake);
+        }
+    }
+
+    /// Stop: nothing loaded, the place in the queue kept.
+    fn halt(&mut self, player: &rodio::Player, shared: &Mutex<Status>) {
+        player.clear();
+        self.live = false;
+        let mut st = shared.lock().unwrap();
+        let (index, stand_in) = (st.index, st.stand_in);
+        *st = Status { index, stand_in, ..Default::default() };
+    }
+
     /// Play the first entry from `from` that opens; report where the queue stands.
     fn start(&mut self, from: usize, player: &rodio::Player, shared: &Mutex<Status>, wake: &impl Fn()) {
         player.clear();
@@ -299,7 +339,7 @@ impl Audio {
                     }
                     Ok(Cmd::Jump(i)) => queue.start(i, player, &shared, &wake),
                     Ok(Cmd::Toggle) => {
-                        if player.is_paused() { player.play() } else { player.pause() }
+                        if !queue.live || player.is_paused() { queue.resume(player, &shared, &wake) } else { player.pause() }
                     }
                     Ok(Cmd::Seek(to)) => {
                         let _ = player.try_seek(to);
@@ -313,11 +353,25 @@ impl Audio {
                         (want, tried) = (o, None);
                         lost.store(true, Ordering::Relaxed);
                     }
-                    Ok(Cmd::Stop) => {
-                        player.clear();
-                        queue.live = false;
-                        let index = shared.lock().unwrap().index;
-                        *shared.lock().unwrap() = Status { index, stand_in, ..Default::default() };
+                    Ok(Cmd::Stop) => queue.halt(player, &shared),
+                    Ok(Cmd::Play) => queue.resume(player, &shared, &wake),
+                    Ok(Cmd::Pause) => player.pause(),
+                    Ok(Cmd::Next) => {
+                        let next = shared.lock().unwrap().index.map_or(0, |i| i + 1);
+                        if next < queue.items.len() { queue.start(next, player, &shared, &wake) } else { queue.halt(player, &shared) }
+                    }
+                    Ok(Cmd::Previous) => {
+                        let at = shared.lock().unwrap().index;
+                        let before = at.and_then(|i| (0..i.min(queue.items.len())).rev().find(|&q| queue.items[q].is_some()));
+                        match before {
+                            Some(q) if !queue.live || player.get_pos() <= RESTART_AFTER => queue.start(q, player, &shared, &wake),
+                            _ if queue.live => _ = player.try_seek(Duration::ZERO),
+                            _ => queue.resume(player, &shared, &wake),
+                        }
+                    }
+                    Ok(Cmd::SeekBy(forward, by)) => {
+                        let at = player.get_pos();
+                        let _ = player.try_seek(if forward { at + by } else { at.saturating_sub(by) });
                     }
                     Err(_) => {}
                 }
@@ -333,51 +387,95 @@ impl Audio {
                 }
             }
         });
-        Audio { tx, status }
+        Audio { remote: Remote { tx, status } }
+    }
+
+    /// A hold on the thread to give elsewhere (the system's media keys).
+    pub fn remote(&self) -> Remote {
+        self.remote.clone()
     }
 
     pub fn status(&self) -> Status {
-        self.status.lock().unwrap().clone()
+        self.remote.status()
     }
 
     /// How many queue entries were stepped over (undecodable, or failed to open) since last
     /// asked, and why the last one that was tried failed.
     pub fn take_skipped(&self) -> (usize, Option<String>) {
-        let mut st = self.status.lock().unwrap();
+        let mut st = self.remote.status.lock().unwrap();
         (std::mem::take(&mut st.skipped), st.skip_reason.take())
     }
 
     /// Play `items` from position `from`, then the rest in order, without the UI's help.
     pub fn play_queue(&self, items: Vec<Item>, from: usize) {
-        let _ = self.tx.send(Cmd::Queue(items, from));
+        let _ = self.remote.tx.send(Cmd::Queue(items, from));
     }
 
     /// Change the queue without stopping what plays: `moved[old]` is where each old entry went
     /// (for one taken out, where the entry before it went: playback goes on after that).
     pub fn edit_queue(&self, items: Vec<Item>, moved: Vec<Option<usize>>) {
-        let _ = self.tx.send(Cmd::Edit(items, moved));
+        let _ = self.remote.tx.send(Cmd::Edit(items, moved));
     }
 
     /// Play the queue from position `i` (stepping over entries that can't play).
     pub fn jump(&self, i: usize) {
-        let _ = self.tx.send(Cmd::Jump(i));
+        let _ = self.remote.tx.send(Cmd::Jump(i));
     }
     pub fn toggle(&self) {
-        let _ = self.tx.send(Cmd::Toggle);
+        let _ = self.remote.tx.send(Cmd::Toggle);
+    }
+    /// The next song, or silence after the last.
+    pub fn next(&self) {
+        self.remote.next();
+    }
+    /// The song before, or this one from its start once it's past its first seconds.
+    pub fn previous(&self) {
+        self.remote.previous();
     }
     pub fn seek(&self, to: Duration) {
-        let _ = self.tx.send(Cmd::Seek(to));
+        let _ = self.remote.tx.send(Cmd::Seek(to));
     }
     pub fn volume(&self, v: f32) {
-        let _ = self.tx.send(Cmd::Volume(v));
-    }
-    pub fn stop(&self) {
-        let _ = self.tx.send(Cmd::Stop);
+        let _ = self.remote.tx.send(Cmd::Volume(v));
     }
     /// Play through this output (an id from `outputs`), or the system's default; what's
     /// playing carries on from where it is.
     pub fn output(&self, id: Option<String>) {
-        let _ = self.tx.send(Cmd::Output(id));
+        let _ = self.remote.tx.send(Cmd::Output(id));
+    }
+}
+
+impl Remote {
+    pub fn status(&self) -> Status {
+        self.status.lock().unwrap().clone()
+    }
+    fn send(&self, cmd: Cmd) {
+        let _ = self.tx.send(cmd);
+    }
+    /// Play or pause; with nothing loaded, the song the queue was on, from its start.
+    pub fn toggle(&self) {
+        self.send(Cmd::Toggle);
+    }
+    pub fn play(&self) {
+        self.send(Cmd::Play);
+    }
+    pub fn pause(&self) {
+        self.send(Cmd::Pause);
+    }
+    pub fn next(&self) {
+        self.send(Cmd::Next);
+    }
+    pub fn previous(&self) {
+        self.send(Cmd::Previous);
+    }
+    pub fn stop(&self) {
+        self.send(Cmd::Stop);
+    }
+    pub fn seek(&self, to: Duration) {
+        self.send(Cmd::Seek(to));
+    }
+    pub fn seek_by(&self, forward: bool, by: Duration) {
+        self.send(Cmd::SeekBy(forward, by));
     }
 }
 
