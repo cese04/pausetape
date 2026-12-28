@@ -1614,3 +1614,9 @@ twenty times, landing between songs and in the middle of one.
   `scripts/site-shots.py` points it at `scripts/site-shots-musicbrainz/`, where the demo's
   replies are kept in the repository, so the shots come out the same whether or not
   MusicBrainz is answering. Release builds always ask MusicBrainz.
+
+### 131. The Linux build, again (2026-12-28)
+- The Linux build had failed since `cargo update` for RUSTSEC-2026-0649 (124): `owned_ttf_parser`
+  0.25.3 made a field private that `ab_glyph` 0.2.32 read, in the window decorations Wayland
+  draws itself (`sctk-adwaita`), so only Linux compiled them. `ab_glyph` 0.2.33 asks for 0.25.3
+  and reads it the new way. macOS and Windows were never affected.
