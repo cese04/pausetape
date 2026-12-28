@@ -1,0 +1,1817 @@
+{
+  "count": 40,
+  "created": "2026-12-28T17:38:06.946Z",
+  "offset": 0,
+  "releases": [
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "asin": "B0012PYGPW",
+      "barcode": "4988005507181",
+      "count": 1,
+      "country": "JP",
+      "date": "2008-03-26",
+      "disambiguation": "remastered",
+      "id": "7ebda714-c651-3600-bb7b-4307a2a0723c",
+      "label-info": [
+        {
+          "catalog-number": "UICY-93442",
+          "label": {
+            "id": "ce24ab18-1bd6-4293-a486-546d13d6a5e2",
+            "name": "Polydor"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 3,
+          "format": "SHM-CD",
+          "id": "a11445d8-c035-3192-93ff-49ef728b8482",
+          "track-count": 12
+        }
+      ],
+      "release-events": [
+        {
+          "area": {
+            "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+            "iso-3166-1-codes": [
+              "JP"
+            ],
+            "name": "Japan",
+            "sort-name": "Japan"
+          },
+          "date": "2008-03-26"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 12
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "4988005507181",
+      "count": 1,
+      "country": "JP",
+      "date": "2008-09-25",
+      "id": "024dd2a4-8767-41d0-a476-19c6b7b2e045",
+      "label-info": [
+        {
+          "catalog-number": "UICY-93442",
+          "label": {
+            "id": "ce24ab18-1bd6-4293-a486-546d13d6a5e2",
+            "name": "Polydor"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 0,
+          "format": "CD",
+          "id": "66ecb84b-fb9a-4930-8142-e704bdf87f03",
+          "track-count": 11
+        }
+      ],
+      "release-events": [
+        {
+          "area": {
+            "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+            "iso-3166-1-codes": [
+              "JP"
+            ],
+            "name": "Japan",
+            "sort-name": "Japan"
+          },
+          "date": "2008-09-25"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "count": 1,
+      "country": "JP",
+      "date": "2008-12-03",
+      "disambiguation": "remastered",
+      "id": "1ec977f2-5421-4aa9-a4a1-563f9f80a6be",
+      "label-info": [
+        {
+          "catalog-number": "UICY-91256",
+          "label": {
+            "id": "13a464dc-b9fd-4d16-a4f4-d4316f6a46c7",
+            "name": "Universal Music"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 0,
+          "format": "CD",
+          "id": "e4e1a987-eea4-437a-8202-5792f0372352",
+          "track-count": 12
+        }
+      ],
+      "release-events": [
+        {
+          "area": {
+            "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+            "iso-3166-1-codes": [
+              "JP"
+            ],
+            "name": "Japan",
+            "sort-name": "Japan"
+          },
+          "date": "2008-12-03"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 12
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "731452773326",
+      "count": 2,
+      "country": "AU",
+      "date": "1996-01",
+      "disambiguation": "Australiasian tour edition with extra disc",
+      "id": "88a10793-d534-478c-9b30-b2a967e8e8a5",
+      "label-info": [
+        {
+          "catalog-number": "527 239-2",
+          "label": {
+            "id": "ce24ab18-1bd6-4293-a486-546d13d6a5e2",
+            "name": "Polydor"
+          }
+        },
+        {
+          "catalog-number": "577465-2",
+          "label": {
+            "id": "ce24ab18-1bd6-4293-a486-546d13d6a5e2",
+            "name": "Polydor"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 0,
+          "format": "CD",
+          "id": "4448b2f8-53e4-351d-a7b8-edae2c3c4c16",
+          "track-count": 11
+        },
+        {
+          "disc-count": 1,
+          "format": "CD",
+          "id": "9ebfa39f-41c9-3073-8255-62ff7e094aba",
+          "track-count": 4
+        }
+      ],
+      "packaging": "Jewel Case",
+      "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+      "release-events": [
+        {
+          "area": {
+            "id": "106e0bec-b638-3b37-b731-f53d507dc00e",
+            "iso-3166-1-codes": [
+              "AU"
+            ],
+            "name": "Australia",
+            "sort-name": "Australia"
+          },
+          "date": "1996-01"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 15
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "5016958995072",
+      "count": 1,
+      "country": "XW",
+      "date": "2018-06-08",
+      "id": "e5abf212-58b3-4119-a5d5-d2509d56158a",
+      "label-info": [
+        {
+          "label": {
+            "id": "0253505b-b0f3-4619-8ce0-6a79fe6fbc32",
+            "name": "One Little Indian Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 0,
+          "format": "Digital Media",
+          "id": "194da3e3-070d-3736-9493-240b1316a6a1",
+          "track-count": 11
+        }
+      ],
+      "packaging": "None",
+      "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+      "release-events": [
+        {
+          "area": {
+            "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+            "iso-3166-1-codes": [
+              "XW"
+            ],
+            "name": "[Worldwide]",
+            "sort-name": "[Worldwide]"
+          },
+          "date": "2018-06-08"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "tags": [
+        {
+          "count": 1,
+          "name": "experimental"
+        },
+        {
+          "count": 1,
+          "name": "electronica"
+        },
+        {
+          "count": 1,
+          "name": "alternative"
+        },
+        {
+          "count": 1,
+          "name": "avant-garde"
+        },
+        {
+          "count": 1,
+          "name": "trip hop"
+        },
+        {
+          "count": 1,
+          "name": "art pop"
+        }
+      ],
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "asin": "B00002MMKC",
+      "barcode": "4988005163110",
+      "count": 1,
+      "country": "JP",
+      "date": "1995-06-16",
+      "id": "095b8e2c-b4b9-45e7-b393-0f8e60062a68",
+      "label-info": [
+        {
+          "catalog-number": "POCP-7040",
+          "label": {
+            "id": "adde0cb6-4535-47b8-9b10-f18cc0b466ae",
+            "name": "Polydor"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 3,
+          "format": "CD",
+          "id": "f7551f5e-1c9d-3307-ba91-b8b46516eaf4",
+          "track-count": 12
+        }
+      ],
+      "release-events": [
+        {
+          "area": {
+            "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+            "iso-3166-1-codes": [
+              "JP"
+            ],
+            "name": "Japan",
+            "sort-name": "Japan"
+          },
+          "date": "1995-06-16"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 12
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "asin": "B00005HRNO",
+      "barcode": "4988005262387",
+      "count": 1,
+      "country": "JP",
+      "date": "2000-12-20",
+      "id": "720ab4d5-085a-32d7-ba6a-a52d17b95af8",
+      "label-info": [
+        {
+          "catalog-number": "UICY-9041",
+          "label": {
+            "id": "ce24ab18-1bd6-4293-a486-546d13d6a5e2",
+            "name": "Polydor"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 3,
+          "format": "CD",
+          "id": "d3463465-783c-3d30-9a03-818bda817d37",
+          "track-count": 12
+        }
+      ],
+      "release-events": [
+        {
+          "area": {
+            "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+            "iso-3166-1-codes": [
+              "JP"
+            ],
+            "name": "Japan",
+            "sort-name": "Japan"
+          },
+          "date": "2000-12-20"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 12
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "731452773326",
+      "count": 1,
+      "country": "XE",
+      "date": "1995-06-13",
+      "disambiguation": "clear tray, BIEM/STEMRA beneath barcode, track 8 at 5:07",
+      "id": "f936a597-aba7-38b4-ba33-7acd244abbac",
+      "label-info": [
+        {
+          "catalog-number": "527733-2",
+          "label": {
+            "id": "972ea4c0-8d79-4543-a9d8-90c2e9cbc068",
+            "name": "Mother Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 9,
+          "format": "CD",
+          "id": "cf8860dd-0701-33be-8915-e75a6b4680f2",
+          "track-count": 11
+        }
+      ],
+      "packaging": "Jewel Case",
+      "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+      "release-events": [
+        {
+          "area": {
+            "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
+            "iso-3166-1-codes": [
+              "XE"
+            ],
+            "name": "Europe",
+            "sort-name": "Europe"
+          },
+          "date": "1995-06-13"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "tags": [
+        {
+          "count": 1,
+          "name": "electronic"
+        },
+        {
+          "count": 1,
+          "name": "experimental"
+        },
+        {
+          "count": 1,
+          "name": "90's"
+        }
+      ],
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "731452773326",
+      "count": 1,
+      "country": "XE",
+      "date": "1995-06-13",
+      "disambiguation": "track 8 at 4:52, no rights societies beneath barcode",
+      "id": "1810c1cb-93b3-46cc-8508-d443a8aa6449",
+      "label-info": [
+        {
+          "catalog-number": "527733-2",
+          "label": {
+            "id": "972ea4c0-8d79-4543-a9d8-90c2e9cbc068",
+            "name": "Mother Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 2,
+          "format": "CD",
+          "id": "0b1aef97-52b4-394f-8f80-d09ce5eea085",
+          "track-count": 11
+        }
+      ],
+      "packaging": "Jewel Case",
+      "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+      "release-events": [
+        {
+          "area": {
+            "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
+            "iso-3166-1-codes": [
+              "XE"
+            ],
+            "name": "Europe",
+            "sort-name": "Europe"
+          },
+          "date": "1995-06-13"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "5016958025212",
+      "count": 1,
+      "country": "GB",
+      "date": "1995",
+      "id": "b8561e73-4226-4fc8-a8a7-0516f9499390",
+      "label-info": [
+        {
+          "catalog-number": "TPLP51",
+          "label": {
+            "id": "0253505b-b0f3-4619-8ce0-6a79fe6fbc32",
+            "name": "One Little Indian Records"
+          }
+        },
+        {
+          "catalog-number": "TPLP51L",
+          "label": {
+            "id": "0253505b-b0f3-4619-8ce0-6a79fe6fbc32",
+            "name": "One Little Indian Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 0,
+          "format": "12\" Vinyl",
+          "id": "638a9205-6ef4-31b0-a0b6-a579907e1c87",
+          "track-count": 11
+        }
+      ],
+      "release-events": [
+        {
+          "area": {
+            "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+            "iso-3166-1-codes": [
+              "GB"
+            ],
+            "name": "United Kingdom",
+            "sort-name": "United Kingdom"
+          },
+          "date": "1995"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "731452773326",
+      "count": 1,
+      "country": "FR",
+      "date": "1995-06-12",
+      "disambiguation": "made by PMDC France, track 8 at 5:07",
+      "id": "bd8b2327-8a49-4345-ae3f-d9d42532e8a5",
+      "label-info": [
+        {
+          "catalog-number": "527733-2",
+          "label": {
+            "id": "d059553b-0f1f-4e81-ada6-c7eb804b9465",
+            "name": "Barclay"
+          }
+        },
+        {
+          "catalog-number": "527733-2",
+          "label": {
+            "id": "972ea4c0-8d79-4543-a9d8-90c2e9cbc068",
+            "name": "Mother Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 1,
+          "format": "CD",
+          "id": "b2e9235f-6055-4a02-9b85-d5f8c0e7b74d",
+          "track-count": 11
+        }
+      ],
+      "packaging": "Jewel Case",
+      "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+      "release-events": [
+        {
+          "area": {
+            "id": "08310658-51eb-3801-80de-5a0739207115",
+            "iso-3166-1-codes": [
+              "FR"
+            ],
+            "name": "France",
+            "sort-name": "France"
+          },
+          "date": "1995-06-12"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "asin": "B001AQWF74",
+      "barcode": "5016958097516",
+      "count": 2,
+      "country": "GB",
+      "date": "2008-06",
+      "id": "cef20660-b058-419a-9654-fe453f5d9509",
+      "label-info": [
+        {
+          "catalog-number": "TPLP51DMM",
+          "label": {
+            "id": "0253505b-b0f3-4619-8ce0-6a79fe6fbc32",
+            "name": "One Little Indian Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 0,
+          "format": "12\" Vinyl",
+          "id": "487977b6-6d39-3bc8-8bf4-15569e3894b2",
+          "track-count": 5
+        },
+        {
+          "disc-count": 0,
+          "format": "12\" Vinyl",
+          "id": "e5bbd8ac-07af-3e0a-b5f4-cc732292a935",
+          "track-count": 6
+        }
+      ],
+      "packaging": "Other",
+      "packaging-id": "815b7785-8284-3926-8f04-e48bc6c4d102",
+      "release-events": [
+        {
+          "area": {
+            "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+            "iso-3166-1-codes": [
+              "GB"
+            ],
+            "name": "United Kingdom",
+            "sort-name": "United Kingdom"
+          },
+          "date": "2008-06"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "",
+      "count": 1,
+      "country": "XW",
+      "date": "2020-06-18",
+      "disambiguation": "Bandcamp release",
+      "id": "873ac90e-e745-42e8-bad3-36c2b89c2e0f",
+      "label-info": [
+        {
+          "label": {
+            "id": "d231149e-77ad-4a8a-8623-934922d8b1ed",
+            "name": "One Little Independent Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 0,
+          "format": "Digital Media",
+          "id": "5a9a71c9-c920-3721-aa8b-ce7057662ee1",
+          "track-count": 11
+        }
+      ],
+      "packaging": "None",
+      "packaging-id": "119eba76-b343-3e02-a292-f0f00644bb9b",
+      "release-events": [
+        {
+          "area": {
+            "id": "525d4e18-3d00-31b9-a58b-a146a916de8f",
+            "iso-3166-1-codes": [
+              "XW"
+            ],
+            "name": "[Worldwide]",
+            "sort-name": "[Worldwide]"
+          },
+          "date": "2020-06-18"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "tags": [
+        {
+          "count": 2,
+          "name": "experimental"
+        },
+        {
+          "count": 1,
+          "name": "iceland"
+        },
+        {
+          "count": 2,
+          "name": "electronica"
+        },
+        {
+          "count": 1,
+          "name": "alternative"
+        },
+        {
+          "count": 2,
+          "name": "avant-garde"
+        },
+        {
+          "count": 2,
+          "name": "art pop"
+        }
+      ],
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "5016958041618",
+      "count": 1,
+      "country": "GB",
+      "date": "2022",
+      "id": "bcca409a-4ebf-4652-85af-e1844df448f7",
+      "label-info": [
+        {
+          "catalog-number": "TPLP51",
+          "label": {
+            "id": "d231149e-77ad-4a8a-8623-934922d8b1ed",
+            "name": "One Little Independent Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 0,
+          "format": "12\" Vinyl",
+          "id": "b263080f-cb20-327f-8107-797d076d4336",
+          "track-count": 11
+        }
+      ],
+      "packaging": "Cardboard/Paper Sleeve",
+      "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
+      "release-events": [
+        {
+          "area": {
+            "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+            "iso-3166-1-codes": [
+              "GB"
+            ],
+            "name": "United Kingdom",
+            "sort-name": "United Kingdom"
+          },
+          "date": "2022"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "731452773326",
+      "count": 1,
+      "country": "AR",
+      "date": "",
+      "id": "cab0d86f-0279-4f17-b1a9-229ff759ce3b",
+      "label-info": [
+        {
+          "catalog-number": "5277332",
+          "label": {
+            "id": "972ea4c0-8d79-4543-a9d8-90c2e9cbc068",
+            "name": "Mother Records"
+          }
+        },
+        {
+          "label": {
+            "id": "1481250c-8134-43e7-9ca6-301065aa8f86",
+            "name": "One Little Indian Ltd."
+          }
+        },
+        {
+          "label": {
+            "id": "db467860-3229-4fc6-881c-1503758427bb",
+            "name": "Björk Overseas Ltd."
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 0,
+          "format": "CD",
+          "id": "970a5a64-0d84-41ef-9b99-4c04c9cae83b",
+          "track-count": 11
+        }
+      ],
+      "packaging": "Jewel Case",
+      "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+      "release-events": [
+        {
+          "area": {
+            "id": "0df04709-c7d8-3b55-a6ea-f3e5069a947b",
+            "iso-3166-1-codes": [
+              "AR"
+            ],
+            "name": "Argentina",
+            "sort-name": "Argentina"
+          },
+          "date": ""
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "asin": "B000G73SKG",
+      "barcode": "5016958072704",
+      "count": 2,
+      "country": "GB",
+      "date": "2006-07-10",
+      "id": "242ebcde-cbb8-3b8a-8276-2f264712fa7e",
+      "label-info": [
+        {
+          "catalog-number": "tplp51dual",
+          "label": {
+            "id": "0253505b-b0f3-4619-8ce0-6a79fe6fbc32",
+            "name": "One Little Indian Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 8,
+          "format": "DualDisc (CD side)",
+          "id": "2d877a39-c205-3aca-ad77-782214f7b2d5",
+          "track-count": 11
+        },
+        {
+          "disc-count": 0,
+          "format": "DualDisc (DVD-Video side)",
+          "id": "2c826ec3-7d11-35b3-aead-3c8469de09b1",
+          "track-count": 17
+        }
+      ],
+      "release-events": [
+        {
+          "area": {
+            "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+            "iso-3166-1-codes": [
+              "GB"
+            ],
+            "name": "United Kingdom",
+            "sort-name": "United Kingdom"
+          },
+          "date": "2006-07-10"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 28
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "asin": "B00005O6SB",
+      "barcode": "4988005281463",
+      "count": 1,
+      "country": "JP",
+      "date": "2001-08-18",
+      "id": "911e13f9-bbc3-358b-a322-92629469551c",
+      "label-info": [
+        {
+          "catalog-number": "UICY-3240",
+          "label": {
+            "id": "ce24ab18-1bd6-4293-a486-546d13d6a5e2",
+            "name": "Polydor"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 3,
+          "format": "CD",
+          "id": "65d2b147-f61e-39f6-bab8-c801f600532b",
+          "track-count": 12
+        }
+      ],
+      "release-events": [
+        {
+          "area": {
+            "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+            "iso-3166-1-codes": [
+              "JP"
+            ],
+            "name": "Japan",
+            "sort-name": "Japan"
+          },
+          "date": "2001-08-18"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 12
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "5016958041618",
+      "count": 1,
+      "country": "GB",
+      "date": "2000",
+      "id": "b6e50172-3f5b-467d-ae2a-9da39358ba65",
+      "label-info": [
+        {
+          "catalog-number": "TLP51H",
+          "label": {
+            "id": "0253505b-b0f3-4619-8ce0-6a79fe6fbc32",
+            "name": "One Little Indian Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 0,
+          "format": "12\" Vinyl",
+          "id": "dfff3b4b-505b-301d-b834-54a87a73b2e0",
+          "track-count": 11
+        }
+      ],
+      "packaging": "Cardboard/Paper Sleeve",
+      "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
+      "release-events": [
+        {
+          "area": {
+            "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+            "iso-3166-1-codes": [
+              "GB"
+            ],
+            "name": "United Kingdom",
+            "sort-name": "United Kingdom"
+          },
+          "date": "2000"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "4988005507181",
+      "count": 1,
+      "country": "JP",
+      "date": "2008-03-26",
+      "id": "d76e64cf-558b-4ac1-b803-399365b9f471",
+      "label-info": [
+        {
+          "catalog-number": "UICY-93442",
+          "label": {
+            "id": "ce24ab18-1bd6-4293-a486-546d13d6a5e2",
+            "name": "Polydor"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 0,
+          "format": "SHM-CD",
+          "id": "0e0b98cb-7ed4-3893-b82a-5e592dfcc9e2",
+          "track-count": 12
+        }
+      ],
+      "packaging": "Cardboard/Paper Sleeve",
+      "packaging-id": "f7101ce3-0384-39ce-9fde-fbbd0044d35f",
+      "release-events": [
+        {
+          "area": {
+            "id": "2db42837-c832-3c27-b4a3-08198f75693c",
+            "iso-3166-1-codes": [
+              "JP"
+            ],
+            "name": "Japan",
+            "sort-name": "Japan"
+          },
+          "date": "2008-03-26"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 12
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "5016958089009",
+      "count": 1,
+      "country": "GB",
+      "date": "2019-04-26",
+      "id": "a70c8905-2229-4be9-8c4d-01f1f19a3ec8",
+      "label-info": [
+        {
+          "catalog-number": "TPLP51CS",
+          "label": {
+            "id": "0253505b-b0f3-4619-8ce0-6a79fe6fbc32",
+            "name": "One Little Indian Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 0,
+          "format": "Cassette",
+          "id": "b40eab94-ccbc-3918-87f0-a37c71813c39",
+          "track-count": 11
+        }
+      ],
+      "packaging": "Cassette Case",
+      "packaging-id": "c70b737a-0114-39a9-88f7-82843e54f906",
+      "release-events": [
+        {
+          "area": {
+            "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+            "iso-3166-1-codes": [
+              "GB"
+            ],
+            "name": "United Kingdom",
+            "sort-name": "United Kingdom"
+          },
+          "date": "2019-04-26"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "asin": "B000024I45",
+      "barcode": "5016958025427",
+      "count": 1,
+      "country": "GB",
+      "date": "1995-06-09",
+      "disambiguation": "primary, no rights society anywhere, track 8 at 5:07",
+      "id": "0119ac37-0ba6-490a-ac2f-c04b38b09164",
+      "label-info": [
+        {
+          "catalog-number": "TPLP51CD",
+          "label": {
+            "id": "0253505b-b0f3-4619-8ce0-6a79fe6fbc32",
+            "name": "One Little Indian Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 2,
+          "format": "CD",
+          "id": "92d40cf5-f01d-3259-9dab-8c63b7e4c680",
+          "track-count": 11
+        }
+      ],
+      "packaging": "Jewel Case",
+      "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+      "release-events": [
+        {
+          "area": {
+            "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+            "iso-3166-1-codes": [
+              "GB"
+            ],
+            "name": "United Kingdom",
+            "sort-name": "United Kingdom"
+          },
+          "date": "1995-06-09"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "tags": [
+        {
+          "count": 1,
+          "name": "alternative pop"
+        }
+      ],
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "",
+      "count": 1,
+      "country": "US",
+      "date": "1995-06-13",
+      "disambiguation": "BMG club edition",
+      "id": "1091eab3-4f8d-4acc-a05f-303b8321c4ad",
+      "label-info": [
+        {
+          "catalog-number": "61740-2",
+          "label": {
+            "id": "873f9f75-af68-4872-98e2-431058e4c9a9",
+            "name": "Elektra"
+          }
+        },
+        {
+          "catalog-number": "D108919",
+          "label": {
+            "id": "9a7d39a4-a887-40f3-a645-a9a136d1f13f",
+            "name": "BMG Direct Marketing, Inc."
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 1,
+          "format": "CD",
+          "id": "84a6de9b-25b5-3b16-abb8-8156ebfd12f9",
+          "track-count": 11
+        }
+      ],
+      "packaging": "Jewel Case",
+      "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+      "release-events": [
+        {
+          "area": {
+            "id": "489ce91b-6658-3307-9877-795b68554c98",
+            "iso-3166-1-codes": [
+              "US"
+            ],
+            "name": "United States",
+            "sort-name": "United States"
+          },
+          "date": "1995-06-13"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "731452773326",
+      "count": 1,
+      "country": "FR",
+      "date": "1995",
+      "disambiguation": "digipak, CD made in Germany by PMDC",
+      "id": "e4d0483e-8bac-4a88-bfcd-987344f5b6bb",
+      "label-info": [
+        {
+          "catalog-number": "527733-2",
+          "label": {
+            "id": "972ea4c0-8d79-4543-a9d8-90c2e9cbc068",
+            "name": "Mother Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 1,
+          "format": "CD",
+          "id": "ca02d843-f64a-3dda-a5e1-3a23cd7a8079",
+          "track-count": 11
+        }
+      ],
+      "packaging": "Digipak",
+      "packaging-id": "8f931351-d2e2-310f-afc6-37b89ddba246",
+      "release-events": [
+        {
+          "area": {
+            "id": "08310658-51eb-3801-80de-5a0739207115",
+            "iso-3166-1-codes": [
+              "FR"
+            ],
+            "name": "France",
+            "sort-name": "France"
+          },
+          "date": "1995"
+        },
+        {
+          "area": {
+            "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
+            "iso-3166-1-codes": [
+              "XE"
+            ],
+            "name": "Europe",
+            "sort-name": "Europe"
+          },
+          "date": "1995"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "tags": [
+        {
+          "count": 1,
+          "name": "isrc"
+        },
+        {
+          "count": 1,
+          "name": "4€"
+        },
+        {
+          "count": 1,
+          "name": "vendu puis racheté"
+        },
+        {
+          "count": 1,
+          "name": "bookoff ledru-rollin"
+        }
+      ],
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "731452773326",
+      "count": 1,
+      "country": "XE",
+      "date": "",
+      "disambiguation": "BIEM/STEMRA beneath barcode, track 8 at 4:52",
+      "id": "22082c6c-702d-44ed-8c75-86d3b05866ee",
+      "label-info": [
+        {
+          "catalog-number": "527733-2",
+          "label": {
+            "id": "972ea4c0-8d79-4543-a9d8-90c2e9cbc068",
+            "name": "Mother Records"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 1,
+          "format": "CD",
+          "id": "2fb58ea1-a7e1-32de-84dd-e379a505da3d",
+          "track-count": 11
+        }
+      ],
+      "packaging": "Jewel Case",
+      "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+      "release-events": [
+        {
+          "area": {
+            "id": "89a675c2-3e37-3518-b83c-418bad59a85a",
+            "iso-3166-1-codes": [
+              "XE"
+            ],
+            "name": "Europe",
+            "sort-name": "Europe"
+          },
+          "date": ""
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    },
+    {
+      "artist-credit": [
+        {
+          "artist": {
+            "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+            "name": "Björk",
+            "sort-name": "Björk"
+          },
+          "name": "Björk"
+        }
+      ],
+      "artist-credit-id": "33c56887-70d6-3afc-b20d-9b194d71ab32",
+      "barcode": "731452773326",
+      "count": 1,
+      "country": "AU",
+      "date": "1995-06-26",
+      "id": "fbfd5810-7a95-3719-8ee7-097bd00ed962",
+      "label-info": [
+        {
+          "catalog-number": "527733-2",
+          "label": {
+            "id": "972ea4c0-8d79-4543-a9d8-90c2e9cbc068",
+            "name": "Mother Records"
+          }
+        },
+        {
+          "catalog-number": "527733-2",
+          "label": {
+            "id": "ce24ab18-1bd6-4293-a486-546d13d6a5e2",
+            "name": "Polydor"
+          }
+        }
+      ],
+      "media": [
+        {
+          "disc-count": 14,
+          "format": "CD",
+          "id": "98f59de3-ce92-3c2f-a2cf-37a5f22bc301",
+          "track-count": 11
+        }
+      ],
+      "packaging": "Jewel Case",
+      "packaging-id": "ec27701a-4a22-37f4-bfac-6616e0f9750a",
+      "release-events": [
+        {
+          "area": {
+            "id": "106e0bec-b638-3b37-b731-f53d507dc00e",
+            "iso-3166-1-codes": [
+              "AU"
+            ],
+            "name": "Australia",
+            "sort-name": "Australia"
+          },
+          "date": "1995-06-26"
+        }
+      ],
+      "release-group": {
+        "id": "b2a6e057-087d-3ae5-a6e5-7f5fa39808ff",
+        "primary-type": "Album",
+        "primary-type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc",
+        "title": "Post",
+        "type-id": "f529b476-6e62-324f-b0aa-1f3e33d313fc"
+      },
+      "score": 100,
+      "status": "Official",
+      "status-id": "4e304316-386d-3409-af2e-78857eec5cfe",
+      "text-representation": {
+        "language": "eng",
+        "script": "Latn"
+      },
+      "title": "Post",
+      "track-count": 11
+    }
+  ]
+}

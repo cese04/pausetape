@@ -1605,3 +1605,12 @@ twenty times, landing between songs and in the middle of one.
 - Nothing can be updated yet, so `deny.toml` lets this advisory through, with why, until both
   move to `zbus` 6.9 or later. `cargo deny` passes again, here and in the Monday check once 0.3.0
   is on `main`.
+
+### 130. Screenshots without MusicBrainz (2026-12-28)
+- Taking the site's screenshots again for 0.3.0 failed for a whole day: MusicBrainz answered
+  only "busy" (503), and the shots that show its suggestions came out with the error instead.
+- Debug builds now take `PAUSETAPE_MB_RECORDED=<dir>`: each MusicBrainz request is answered from
+  a JSON file there when there is one, and a reply that had to be fetched is kept there.
+  `scripts/site-shots.py` points it at `scripts/site-shots-musicbrainz/`, where the demo's
+  replies are kept in the repository, so the shots come out the same whether or not
+  MusicBrainz is answering. Release builds always ask MusicBrainz.

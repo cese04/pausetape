@@ -323,6 +323,12 @@ impl Worker {
     }
 
     fn get(&mut self, path: &str, params: &[(&str, &str)]) -> Result<Value> {
+        #[cfg(debug_assertions)]
+        let kept = recorded::dir();
+        #[cfg(debug_assertions)]
+        if let Some(v) = kept.as_deref().and_then(|d| recorded::find(d, path, params)) {
+            return Ok(v);
+        }
         for attempt in 0..3 {
             {
                 let mut last = LAST_REQUEST.lock().unwrap_or_else(|e| e.into_inner());
@@ -336,7 +342,14 @@ impl Worker {
                 req = req.query(*k, *v);
             }
             match req.call() {
-                Ok(mut resp) => return resp.body_mut().read_json::<Value>().context("decoding MusicBrainz response"),
+                Ok(mut resp) => {
+                    let v = resp.body_mut().read_json::<Value>().context("decoding MusicBrainz response")?;
+                    #[cfg(debug_assertions)]
+                    if let Some(d) = kept.as_deref() {
+                        recorded::keep(d, path, params, &v);
+                    }
+                    return Ok(v);
+                }
                 // 503 = rate limited; back off and retry.
                 Err(ureq::Error::StatusCode(503)) if attempt < 2 => thread::sleep(Duration::from_secs(2 << attempt)),
                 Err(e) => return Err(e).context("MusicBrainz request"),
@@ -769,6 +782,41 @@ fn lucene(s: &str) -> String {
     s.replace('\\', "\\\\").replace('"', "\\\"")
 }
 
+/// Debug builds only: with `PAUSETAPE_MB_RECORDED=<dir>`, lookups are answered from the
+/// MusicBrainz replies kept in that folder, and a reply that has to be fetched is kept there,
+/// so the site's screenshots come out the same whether or not MusicBrainz is answering
+/// (scripts/site-shots.py).
+#[cfg(debug_assertions)]
+mod recorded {
+    use std::path::{Path, PathBuf};
+
+    use serde_json::Value;
+
+    pub fn dir() -> Option<PathBuf> {
+        std::env::var_os("PAUSETAPE_MB_RECORDED").map(PathBuf::from)
+    }
+
+    /// A file name that says what was asked, made unique by a hash of the whole request
+    /// (FNV-1a, so that it stays the same from one Rust version to the next).
+    pub fn name(path: &str, params: &[(&str, &str)]) -> String {
+        let full = params.iter().fold(path.to_string(), |s, (k, v)| format!("{s}&{k}={v}"));
+        let hash = full.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ u64::from(b)).wrapping_mul(0x0100_0000_01b3));
+        let readable: String = full.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).take(80).collect();
+        format!("{readable}-{:08x}.json", hash as u32)
+    }
+
+    pub fn find(dir: &Path, path: &str, params: &[(&str, &str)]) -> Option<Value> {
+        serde_json::from_slice(&std::fs::read(dir.join(name(path, params))).ok()?).ok()
+    }
+
+    pub fn keep(dir: &Path, path: &str, params: &[(&str, &str)], v: &Value) {
+        let _ = std::fs::create_dir_all(dir);
+        if let Ok(text) = serde_json::to_string_pretty(v) {
+            let _ = std::fs::write(dir.join(name(path, params)), text + "\n");
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -902,6 +950,20 @@ mod tests {
     }
 
     /// Hits the live API: `cargo test -- --ignored musicbrainz`
+    #[test]
+    fn replies_kept_and_found_again() {
+        let dir = std::env::temp_dir().join(format!("pausetape-mb-{}", std::process::id()));
+        let asked: &[(&str, &str)] = &[("query", "Björk"), ("limit", "5")];
+        assert_eq!(recorded::name("artist", asked), recorded::name("artist", asked));
+        assert_ne!(recorded::name("artist", asked), recorded::name("artist", &[("query", "Bjork"), ("limit", "5")]));
+        assert!(recorded::name("artist", asked).starts_with("artist-query-Bj-rk-limit-5-"));
+        assert!(recorded::find(&dir, "artist", asked).is_none());
+        let reply = serde_json::json!({ "artists": [{ "name": "Björk", "score": 100 }] });
+        recorded::keep(&dir, "artist", asked, &reply);
+        assert_eq!(recorded::find(&dir, "artist", asked), Some(reply));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     #[ignore]
     fn musicbrainz_album_and_artist() {
