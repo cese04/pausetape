@@ -1570,3 +1570,26 @@ twenty times, landing between songs and in the middle of one.
   list too.
 - Checked in the screenshot demo (`PAUSETAPE_SHOT_MESSAGES=1`: a session's messages, the list
   open), in both themes.
+
+### 128. The sample rate (2026-12-25)
+- Settings › Playing and converting › *Sample rate*: like the output (as before: the rate set
+  for it in the system), each song's own, or one of 44.1, 48, 88.2, 96, 176.4 and 192 kHz,
+  those the output takes. Kept between sessions; changing it carries on with what's playing,
+  from where it is.
+- With each song's own, the output is opened afresh at the rate of each song as it begins, so
+  nothing is converted on the way (a short pause where the rate changes from one song to the
+  next). A rate the output won't take leaves it at one it will, and isn't asked for again for
+  that song.
+- Below the choice, what the output plays at and whether the song playing is converted ("the
+  output plays at 48 kHz; this song is at 44.1 kHz, converted on the way"), and a warning when
+  the output won't play at the rate asked for. The rate is set on the output itself (macOS sets
+  the device's rate, as Audio MIDI Setup does), so other apps play at it too while it's set.
+- At rates other than the output's own, about 50 ms of sound is held ahead, as at its own; an
+  output that won't take a buffer that size is asked with its own before settling for another
+  rate (at 96 kHz, the Mac mini's speakers took 96 only that way).
+- Tests: the rate asked for each choice (`the_rate_asked_for_follows_the_choice`), and, with
+  sound, the output following a 44.1 and a 96 kHz song and then staying at 48 kHz with the same
+  song playing on (`rates_follow_songs_or_stay_as_chosen`, ignored; it puts the output's rate
+  back as it found it). Checked in the screenshot demo (`PAUSETAPE_SHOT_SETTINGS_AT=<points>`
+  scrolls Settings). Windows and Linux are untested: in Windows' shared mode the system may
+  convert to its own rate whatever is chosen.

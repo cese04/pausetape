@@ -217,7 +217,7 @@ mod tests {
     #[cfg(target_os = "macos")]
     fn media_keys_move_playback_and_the_system_hears_of_it() {
         let Some(song) = std::env::var_os("PAUSETAPE_PLAY").map(PathBuf::from) else { return };
-        let audio = crate::audio::Audio::spawn(None, || {});
+        let audio = crate::audio::Audio::spawn(None, crate::audio::Rate::Output, || {});
         audio.volume(0.05);
         let ctx = egui::Context::default();
         let np = NowPlaying::start_with(None, audio.remote(), ctx.clone()).expect("media controls");

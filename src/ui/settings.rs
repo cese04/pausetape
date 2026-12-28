@@ -9,7 +9,14 @@ use crate::app::{App, ThemePref};
 use super::layout::{S1, S2, row, font};
 
 pub fn show(app: &mut App, ui: &mut Ui) {
-    egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+    let area = egui::ScrollArea::vertical().auto_shrink(false);
+    // The screenshot demo scrolls down to a section (PAUSETAPE_SHOT_SETTINGS_AT=<points>).
+    #[cfg(debug_assertions)]
+    let area = match std::env::var("PAUSETAPE_SHOT_SETTINGS_AT").ok().and_then(|v| v.parse::<f32>().ok()).filter(|_| std::env::var_os("PAUSETAPE_SHOT").is_some()) {
+        Some(y) => area.vertical_scroll_offset(y),
+        None => area,
+    };
+    area.show(ui, |ui| {
         widgets::section(ui, Icon::Folder, "Music folder");
         ui.add_space(S1);
         super::folders::settings_section(app, ui);
@@ -162,6 +169,7 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         ui.add_space(S2);
         widgets::section(ui, Icon::Play, "Playing and converting");
         ui.add_space(S1);
+        setting(ui, "Sample rate", |ui| sample_rate(app, ui));
         setting(ui, "ffmpeg", |ui| match crate::audio::ffmpeg() {
             Some(p) => {
                 if crate::audio::ffmpeg_is_bundled() {
@@ -230,6 +238,66 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             });
         }
     });
+}
+
+/// The rate the output plays at: its own, each song's, or one chosen from those it takes; then
+/// what it plays at now, and a warning when that isn't what was asked for.
+fn sample_rate(app: &mut App, ui: &mut Ui) {
+    use crate::audio::Rate;
+    let ink = ink(ui);
+    let st = app.audio.status();
+    let output = app.saved.output.clone();
+    let rates = app.rates.get_or_insert_with(|| crate::audio::rates(output.as_deref())).clone();
+    let name = |r: Rate| match r {
+        Rate::Output => "like the output".to_string(),
+        Rate::Song => "each song's own".to_string(),
+        Rate::Fixed(r) => khz(r),
+    };
+    let mut chosen = app.saved.rate;
+    egui::ComboBox::from_id_salt("sample rate").selected_text(name(chosen)).width(200.0).show_ui(ui, |ui| {
+        ui.selectable_value(&mut chosen, Rate::Output, name(Rate::Output));
+        ui.selectable_value(&mut chosen, Rate::Song, name(Rate::Song));
+        for r in &rates {
+            ui.selectable_value(&mut chosen, Rate::Fixed(*r), khz(*r));
+        }
+        // One chosen before that this output doesn't list, so it can be seen what's chosen.
+        if let Rate::Fixed(r) = app.saved.rate
+            && !rates.contains(&r)
+        {
+            ui.selectable_value(&mut chosen, app.saved.rate, format!("{} (not on this output)", khz(r)));
+        }
+    });
+    if chosen != app.saved.rate {
+        app.choose_rate(chosen);
+    }
+    let playing = st.path.is_some();
+    if let Some(out) = st.rate {
+        let mut line = format!("the output plays at {}", khz(out));
+        match st.song_rate.filter(|_| playing) {
+            Some(song) if song != out => line.push_str(&format!("; this song is at {}, converted on the way", khz(song))),
+            Some(_) => line.push_str(", the song's own rate"),
+            None => {}
+        }
+        ui.label(RichText::new(line).size(font::UI).color(ink.muted));
+        // Asked for a rate the output didn't take.
+        let wanted = match chosen {
+            Rate::Fixed(r) => Some(r),
+            Rate::Song => st.song_rate.filter(|_| playing),
+            Rate::Output => None,
+        };
+        if let Some(r) = wanted.filter(|&r| r != out) {
+            ui.label(RichText::new(format!("This output won't play at {}, so it plays at {}.", khz(r), khz(out))).size(font::UI).color(ink.warn));
+        }
+    }
+    help(
+        ui,
+        "Songs at another rate than the output's are converted on the way. With each song's own, the output changes to the rate of each song as it begins, so none is converted; where the rate changes between songs there's a short pause. A rate chosen here is set on the output itself, so the system and other apps play at it too while Pausetape plays.",
+    );
+}
+
+/// A sample rate in kHz: "44.1 kHz", "96 kHz".
+fn khz(hz: u32) -> String {
+    if hz.is_multiple_of(1000) { format!("{} kHz", hz / 1000) } else { format!("{:.1} kHz", hz as f32 / 1000.0) }
 }
 
 /// What's built into the app, with the licence that asks for its text to go along with it.
