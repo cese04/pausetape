@@ -12,7 +12,8 @@
    per theme, with HOME pointed at target/site-demo/home so that the app's database and
    settings stay apart from yours, and keeps the shots named in RUNS.
 
-It looks albums and artists up on MusicBrainz, so it needs the internet. Needs ffmpeg and
+What MusicBrainz says of the albums and artists is read from site-shots-musicbrainz/, so it
+needs the internet only for a request that has no reply kept there yet. Needs ffmpeg and
 Pillow, on macOS; each run opens the app's window for about half a minute. How the site uses
 the shots, and what to check after a change of look: docs/WEBSITE.md.
 """
@@ -29,6 +30,7 @@ DEMO = ROOT / "target/site-demo"
 MUSIC = Path("/Users/Shared/Pausetape Demo/Music")
 CARD = Path("/Volumes/ECHO MINI")
 OUT = ROOT / "site/img"
+REPLIES = ROOT / "scripts/site-shots-musicbrainz"   # MusicBrainz's replies, kept (PAUSETAPE_MB_RECORDED)
 SIZE = "1240x900"
 WIDTH = 1600   # kept at about twice the size the site shows them
 
@@ -120,7 +122,7 @@ def shoot(n: int, settings: dict, keep: dict, theme: str):
     shots.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, HOME=str(DEMO / "home"), PAUSETAPE_SHOT=str(shots), PAUSETAPE_SHOT_SOURCE=str(MUSIC),
                PAUSETAPE_SHOT_CARD=str(CARD), PAUSETAPE_SHOT_SIZE=SIZE, PAUSETAPE_SHOT_THEME=theme,
-               PAUSETAPE_SHOT_QUIET="1", **settings)
+               PAUSETAPE_SHOT_QUIET="1", PAUSETAPE_MB_RECORDED=str(REPLIES), **settings)
     run(str(ROOT / "target/debug/pausetape"), env=env, timeout=600)
     for shot, name in keep.items():
         img = Image.open(shots / f"{shot}.ppm").convert("RGB")
