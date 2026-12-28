@@ -58,6 +58,9 @@ pub enum ThemePref {
 /// The text sizes offered, smallest and largest (egui's zoom; Settings steps through them by tenths).
 pub const TEXT_SIZES: (f32, f32) = (0.8, 2.0);
 
+/// How many messages the status bar's list keeps.
+const HISTORY: usize = 100;
+
 /// Bump when settings saved before should change once, in `Saved::migrate`.
 const SETTINGS_VERSION: u32 = 1;
 
@@ -366,6 +369,9 @@ pub struct App {
     pub test_card: Option<Vec<(card::Sample, Result<(), String>)>>,
     pub busy: Option<Busy>,
     pub notices: Vec<String>,
+    /// Every notice of this session, latest last (when, in seconds since 1970, and what), for
+    /// the status bar's list of messages; at most `HISTORY`.
+    pub history: Vec<(u64, String)>,
     /// Changes to playlists and to what goes on the card, latest last, for ⌘Z.
     pub undo_stack: Vec<Undo>,
     /// The notice about the latest of them, which offers "undo" while it's showing.
@@ -568,6 +574,7 @@ impl App {
             test_card: None,
             busy: None,
             notices: Vec::new(),
+            history: Vec::new(),
             undo_stack: Vec::new(),
             undo_notice: None,
             eject_notice: None,
@@ -666,8 +673,15 @@ impl App {
         note
     }
 
+    /// A message for the status bar, which shows the latest; every one is kept in the list of
+    /// messages too, for this session.
     pub fn notice(&mut self, s: impl Into<String>) {
-        self.notices.push(s.into());
+        let s = s.into();
+        self.history.push((card::now(), s.clone()));
+        if self.history.len() > HISTORY {
+            self.history.remove(0);
+        }
+        self.notices.push(s);
         if self.notices.len() > 4 {
             self.notices.remove(0);
         }

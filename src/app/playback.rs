@@ -161,7 +161,7 @@ impl App {
         if let Some(db) = &mut self.db
             && let Err(e) = db.mark_damaged(path, &why)
         {
-            self.notices.push(format!("couldn't note the damage in the library database (it's found again when played): {e:#}"));
+            self.notice(format!("couldn't note the damage in the library database (it's found again when played): {e:#}"));
         }
         self.refresh_on_card();
         self.notice(format!("“{name}” is damaged: {why}. It's under Review › Damaged files"));
