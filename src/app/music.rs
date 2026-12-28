@@ -306,7 +306,7 @@ impl App {
         if let Some(db) = &mut self.db
             && let Err(e) = db.save_edits(touched.iter().map(|&i| &self.tracks[i]))
         {
-            self.notices.push(format!("couldn't save corrections to the library database: {e:#}"));
+            self.notice(format!("couldn't save corrections to the library database: {e:#}"));
         }
         // What MusicBrainz said follows the artist to its new name.
         let new_key = artist_key(&name);
@@ -427,7 +427,7 @@ impl App {
         if let Some(db) = &mut self.db
             && let Err(e) = db.save_edits(songs.iter().map(|&i| &self.tracks[i]))
         {
-            self.notices.push(format!("couldn't save corrections to the library database: {e:#}"));
+            self.notice(format!("couldn't save corrections to the library database: {e:#}"));
         }
         self.write_preview = None;
         self.covers_changed(&songs);
@@ -464,7 +464,7 @@ impl App {
         if let Some(db) = &mut self.db
             && let Err(e) = db.save_edits(touched.iter().map(|&i| &self.tracks[i]))
         {
-            self.notices.push(format!("couldn't save corrections to the library database: {e:#}"));
+            self.notice(format!("couldn't save corrections to the library database: {e:#}"));
         }
         self.rebuild();
     }

@@ -182,6 +182,19 @@ impl Shooter {
                 let next: Vec<usize> = other.tracks.iter().take(2).copied().collect();
                 app.play_next(&next);
             }
+            // PAUSETAPE_SHOT_MESSAGES=1: a session's messages, from an hour ago to now, and their list open.
+            if std::env::var_os("PAUSETAPE_SHOT_MESSAGES").is_some() {
+                let now = crate::card::now();
+                let earlier = [
+                    (3900, "Sync finished: 12 albums written, 3 taken off · 41.2 GB free on the card"),
+                    (1500, "“OK Computer”: 6 suggested corrections from MusicBrainz, under its title"),
+                    (420, "Fosi Audio K5 Pro isn't connected: playing through the system's output until it's back"),
+                    (300, "playing through Fosi Audio K5 Pro again"),
+                ];
+                let mut history: Vec<(u64, String)> = earlier.iter().map(|&(ago, s)| (now - ago, s.to_string())).collect();
+                history.append(&mut app.history);
+                app.history = history;
+            }
             // PAUSETAPE_SHOT_PROBLEMS=1: a tag write's problems, with long paths, above the library.
             if std::env::var_os("PAUSETAPE_SHOT_PROBLEMS").is_some() {
                 let long = "writing /Volumes/Elements/Music/Lamp - 東京ユートピア通信 (2011)/03 - Jesus bleibet meine Freude [Herz und Mund und Tat und Leben BWV 147].mp3: Permission denied (os error 13)";

@@ -1513,3 +1513,15 @@ twenty times, landing between songs and in the middle of one.
   `pin-project-lite` (0.2.19) had been yanked, which fails the dependency check too; `cookie`
   0.18.4 for RUSTSEC-2026-0594, though no build of Pausetape compiles it. Only `Cargo.lock`
   changes; `cargo deny` and `cargo audit` pass.
+
+### 127. Earlier messages (2026-12-25)
+- The status bar showed only the latest message, so one replaced by the next (a scan's notice
+  after a Sync's, a sound output coming and going) or closed was gone. A clock at the right end
+  of the status bar now lists every message of the session, latest first, each with how long
+  ago it came ("just now", "25 min ago", "1 h ago"), the long ones whole; *Clear* empties it.
+  It keeps the last 100, and starts empty with each session.
+- Messages that went straight to the status bar (couldn't save corrections to the library
+  database, couldn't note a damaged file) go through the same way as the rest, so they're in the
+  list too.
+- Checked in the screenshot demo (`PAUSETAPE_SHOT_MESSAGES=1`: a session's messages, the list
+  open), in both themes.
