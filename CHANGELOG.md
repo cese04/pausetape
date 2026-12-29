@@ -1635,3 +1635,10 @@ twenty times, landing between songs and in the middle of one.
 - Found testing 0.3.0 on Windows 11: the device's rate, read from the registry, stayed at
   48 kHz, then at 96 kHz once set so in Sound settings, while the app asked for 44.1, 96 and
   192 kHz. Test: what's said for each case (`the_rate_said_is_the_one_heard`).
+
+### 133. `zbus` 5.19.1, for RUSTSEC-2026-0724 (2026-12-29)
+- `zbus` 5.19.1 has the fix for the advisory let through in 129, so the zbus 5 that
+  `accesskit_unix` and `souvlaki` ask for can be used. `cargo update -p zbus` takes `zbus` and
+  `zbus_macros` from 5.19.0 to 5.19.1, and `deny.toml` no longer lets the advisory through:
+  `cargo deny check` passes without it.
+- Only Linux builds have `zbus`; macOS and Windows are unchanged.
