@@ -1,0 +1,630 @@
+{
+  "artists": [
+    {
+      "aliases": [
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Βjörk",
+          "primary": null,
+          "sort-name": "Βjörk",
+          "type": null
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Biork",
+          "primary": null,
+          "sort-name": "Biork",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Bjцrk",
+          "primary": null,
+          "sort-name": "Bjцrk",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Björk Gudmundsdottir",
+          "primary": null,
+          "sort-name": "Björk Gudmundsdottir",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Bjørk",
+          "primary": null,
+          "sort-name": "Bjørk",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Bj rk",
+          "primary": null,
+          "sort-name": "Bj rk",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "B󠀱j󠀱ör󠀱k",
+          "primary": null,
+          "sort-name": "B󠀱j󠀱ör󠀱k",
+          "type": null
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": "en",
+          "name": "Bjork",
+          "primary": null,
+          "sort-name": "Bjork",
+          "type": "Artist name",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "BjÃ¶rk",
+          "primary": null,
+          "sort-name": "BjÃ¶rk",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": "ja",
+          "name": "ビョーク",
+          "primary": true,
+          "sort-name": "Björk",
+          "type": "Artist name",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+        },
+        {
+          "begin-date": "1965-11-21",
+          "end-date": null,
+          "locale": "is",
+          "name": "Björk Guðmundsdóttir",
+          "primary": null,
+          "sort-name": "Guðmundsdóttir, Björk",
+          "type": "Legal name",
+          "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Björk Gudmudsdóttir",
+          "primary": null,
+          "sort-name": "Björk Gudmudsdóttir",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Bjõrk",
+          "primary": null,
+          "sort-name": "Bjõrk",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        }
+      ],
+      "area": {
+        "id": "48802a32-075a-3805-a183-277c66047693",
+        "life-span": {
+          "ended": null
+        },
+        "name": "Iceland",
+        "sort-name": "Iceland",
+        "type": "Country",
+        "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de"
+      },
+      "begin-area": {
+        "id": "e498a3ef-704c-462e-b144-6e6fc108a6f2",
+        "life-span": {
+          "ended": null
+        },
+        "name": "Reykjavík",
+        "sort-name": "Reykjavík",
+        "type": "City",
+        "type-id": "6fd8f29a-3d0a-32fc-980d-ea697b69da78"
+      },
+      "country": "IS",
+      "gender": "female",
+      "gender-id": "93452b5a-a947-30c8-934f-6a4056b151c2",
+      "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+      "ipis": [
+        "00055405100",
+        "00256617158",
+        "00284222376"
+      ],
+      "isnis": [
+        "0000000110013823"
+      ],
+      "life-span": {
+        "begin": "1965-11-21",
+        "ended": null
+      },
+      "name": "Björk",
+      "score": 100,
+      "sort-name": "Björk",
+      "tags": [
+        {
+          "count": 0,
+          "name": "trip-hop"
+        },
+        {
+          "count": 2,
+          "name": "rock"
+        },
+        {
+          "count": 28,
+          "name": "electronic"
+        },
+        {
+          "count": 2,
+          "name": "downtempo"
+        },
+        {
+          "count": 1,
+          "name": "soundtrack"
+        },
+        {
+          "count": 1,
+          "name": "synthpop"
+        },
+        {
+          "count": 2,
+          "name": "pop"
+        },
+        {
+          "count": 2,
+          "name": "alternative rock"
+        },
+        {
+          "count": 1,
+          "name": "industrial"
+        },
+        {
+          "count": 3,
+          "name": "ambient"
+        },
+        {
+          "count": 0,
+          "name": "90s"
+        },
+        {
+          "count": 1,
+          "name": "jazz"
+        },
+        {
+          "count": 2,
+          "name": "dance"
+        },
+        {
+          "count": 2,
+          "name": "house"
+        },
+        {
+          "count": 32,
+          "name": "experimental"
+        },
+        {
+          "count": 2,
+          "name": "idm"
+        },
+        {
+          "count": 5,
+          "name": "a cappella"
+        },
+        {
+          "count": 0,
+          "name": "islande"
+        },
+        {
+          "count": 0,
+          "name": "islandais"
+        },
+        {
+          "count": 0,
+          "name": "iceland"
+        },
+        {
+          "count": 9,
+          "name": "icelandic"
+        },
+        {
+          "count": 1,
+          "name": "bass"
+        },
+        {
+          "count": 7,
+          "name": "electronica"
+        },
+        {
+          "count": 2,
+          "name": "alternative"
+        },
+        {
+          "count": 1,
+          "name": "breakbeat"
+        },
+        {
+          "count": 1,
+          "name": "female vocals"
+        },
+        {
+          "count": 4,
+          "name": "baroque pop"
+        },
+        {
+          "count": 5,
+          "name": "leftfield"
+        },
+        {
+          "count": 1,
+          "name": "1990s"
+        },
+        {
+          "count": 1,
+          "name": "2000s"
+        },
+        {
+          "count": 2,
+          "name": "experimental rock"
+        },
+        {
+          "count": 4,
+          "name": "avant-garde"
+        },
+        {
+          "count": 7,
+          "name": "alternative pop"
+        },
+        {
+          "count": 3,
+          "name": "alternative dance"
+        },
+        {
+          "count": 2,
+          "name": "indie dance"
+        },
+        {
+          "count": 2,
+          "name": "latin"
+        },
+        {
+          "count": 12,
+          "name": "trip hop"
+        },
+        {
+          "count": 2,
+          "name": "club"
+        },
+        {
+          "count": 0,
+          "name": "2000"
+        },
+        {
+          "count": 0,
+          "name": "00s"
+        },
+        {
+          "count": 2,
+          "name": "edm"
+        },
+        {
+          "count": -1,
+          "name": "rock and indie"
+        },
+        {
+          "count": 4,
+          "name": "folktronica"
+        },
+        {
+          "count": 0,
+          "name": "10s"
+        },
+        {
+          "count": 9,
+          "name": "progressive pop"
+        },
+        {
+          "count": 0,
+          "name": "multiple ipi"
+        },
+        {
+          "count": 3,
+          "name": "ambient pop"
+        },
+        {
+          "count": 1,
+          "name": "alternative/indie rock"
+        },
+        {
+          "count": 24,
+          "name": "art pop"
+        },
+        {
+          "count": 0,
+          "name": "whimsically inclined"
+        },
+        {
+          "count": 2,
+          "name": "trap"
+        },
+        {
+          "count": 3,
+          "name": "avant-garde music"
+        },
+        {
+          "count": 2,
+          "name": "future bass"
+        },
+        {
+          "count": 8,
+          "name": "avant-garde pop"
+        },
+        {
+          "count": 1,
+          "name": "proto-hyperpop"
+        },
+        {
+          "count": 1,
+          "name": "favoritos"
+        },
+        {
+          "count": 2,
+          "name": "gabberpop"
+        },
+        {
+          "count": 1,
+          "name": "vyrzukhisuc-artiest"
+        }
+      ],
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+    },
+    {
+      "aliases": [
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Samuel Bjørk",
+          "primary": null,
+          "sort-name": "Bjørk, Samuel",
+          "type": "Artist name",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+        }
+      ],
+      "begin-area": {
+        "id": "4c093436-be96-4317-a82f-733938485084",
+        "life-span": {
+          "ended": null
+        },
+        "name": "Trondheim",
+        "sort-name": "Trondheim",
+        "type": "Municipality",
+        "type-id": "17246454-5ac4-36a1-b81a-4753eb2dab20"
+      },
+      "gender": "male",
+      "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9",
+      "id": "ec3c6e53-d3b5-4952-b1ca-6fa6a1de8bd5",
+      "life-span": {
+        "begin": "1969",
+        "ended": null
+      },
+      "name": "Frode Sander Øien",
+      "score": 72,
+      "sort-name": "Øien, Frode Sander",
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+    },
+    {
+      "aliases": [
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Brant Bjork & the Operators",
+          "primary": null,
+          "sort-name": "Brant Bjork & the Operators",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Brant Bjork & the Bros",
+          "primary": null,
+          "sort-name": "Brant Bjork & the Bros",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        }
+      ],
+      "area": {
+        "id": "489ce91b-6658-3307-9877-795b68554c98",
+        "life-span": {
+          "ended": null
+        },
+        "name": "United States",
+        "sort-name": "United States",
+        "type": "Country",
+        "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de"
+      },
+      "country": "US",
+      "gender": "male",
+      "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9",
+      "id": "9c17713b-14f7-47ee-b0ba-87802d186aab",
+      "life-span": {
+        "begin": "1973-03-19",
+        "ended": null
+      },
+      "name": "Brant Bjork",
+      "score": 71,
+      "sort-name": "Bjork, Brant",
+      "tags": [
+        {
+          "count": 0,
+          "name": "rock"
+        },
+        {
+          "count": 0,
+          "name": "heavy metal"
+        },
+        {
+          "count": 6,
+          "name": "stoner rock"
+        },
+        {
+          "count": 3,
+          "name": "psychedelic rock"
+        },
+        {
+          "count": 0,
+          "name": "hardcore punk"
+        },
+        {
+          "count": 0,
+          "name": "sludge"
+        },
+        {
+          "count": 2,
+          "name": "desert rock"
+        },
+        {
+          "count": 0,
+          "name": "retro rock"
+        },
+        {
+          "count": 3,
+          "name": "heavy psych"
+        },
+        {
+          "count": 3,
+          "name": "palm desert scene"
+        }
+      ],
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+    },
+    {
+      "aliases": [
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": "is",
+          "name": "Hera Björk Þórhallsdóttir",
+          "primary": null,
+          "sort-name": "Hera Björk Þórhallsdóttir",
+          "type": "Legal name",
+          "type-id": "d4dcd0c0-b341-3612-a332-c0ce797b25cf"
+        }
+      ],
+      "area": {
+        "id": "48802a32-075a-3805-a183-277c66047693",
+        "life-span": {
+          "ended": null
+        },
+        "name": "Iceland",
+        "sort-name": "Iceland",
+        "type": "Country",
+        "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de"
+      },
+      "begin-area": {
+        "id": "e498a3ef-704c-462e-b144-6e6fc108a6f2",
+        "life-span": {
+          "ended": null
+        },
+        "name": "Reykjavík",
+        "sort-name": "Reykjavík",
+        "type": "City",
+        "type-id": "6fd8f29a-3d0a-32fc-980d-ea697b69da78"
+      },
+      "country": "IS",
+      "gender": "female",
+      "gender-id": "93452b5a-a947-30c8-934f-6a4056b151c2",
+      "id": "19a151ce-f7fa-4bf5-9abe-18964992cfcb",
+      "isnis": [
+        "0000000461614364"
+      ],
+      "life-span": {
+        "begin": "1972-03-29",
+        "ended": null
+      },
+      "name": "Hera Björk",
+      "score": 67,
+      "sort-name": "Hera Björk",
+      "tags": [
+        {
+          "count": 1,
+          "name": "eurovision 2024 artists"
+        }
+      ],
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+    },
+    {
+      "aliases": [
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Harald Bjoerk",
+          "primary": null,
+          "sort-name": "Bjoerk, Harald",
+          "type": "Artist name",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Harald Bjork",
+          "primary": null,
+          "sort-name": "Bjork, Harald",
+          "type": "Artist name",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+        }
+      ],
+      "gender": "male",
+      "gender-id": "36d3d30a-839d-3eda-8cb3-29be4384e4a9",
+      "id": "51a23bc0-61df-4ec0-adce-dc38a28c48d4",
+      "life-span": {
+        "ended": null
+      },
+      "name": "Harald Björk",
+      "score": 67,
+      "sort-name": "Björk, Harald",
+      "type": "Person",
+      "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+    }
+  ],
+  "count": 237,
+  "created": "2026-12-28T17:38:31.184Z",
+  "offset": 0
+}

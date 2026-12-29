@@ -1407,7 +1407,7 @@ twenty times, landing between songs and in the middle of one.
   outside for its origin, so nothing could reach it; the update is so the check passes and no
   release carries the old version. `form_urlencoded` 1.2.3 comes with it.
 
-## 0.3.0 (not yet released)
+## 0.3.0 (2026-12-29)
 
 ### 117. › shows as ›, not as ﬄ (2026-11-29)
 - In ET Book as published, the glyphs for the single guillemets › and ‹ are drawn as the
@@ -1595,3 +1595,50 @@ twenty times, landing between songs and in the middle of one.
   rate it takes. Checked in the screenshot demo (`PAUSETAPE_SHOT_SETTINGS_AT=<points>`
   scrolls Settings). Windows and Linux are untested: in Windows' shared mode the system may
   convert to its own rate whatever is chosen.
+
+### 129. RUSTSEC-2026-0724 (`zbus`) let through, for now (2026-12-27)
+- `zbus` before 6.9 stops reading from D-Bus when a message's header has a field it doesn't
+  know, so another program of the same user could cut Pausetape off from the session bus: screen
+  readers and the media keys would stop until it's restarted. Only Linux builds have `zbus`,
+  through egui's accessibility (`accesskit_unix`) and the media keys (`souvlaki`), and both ask
+  for `zbus` 5, even in their latest versions; it came in with egui's accessibility before 0.3.0.
+- Nothing can be updated yet, so `deny.toml` lets this advisory through, with why, until both
+  move to `zbus` 6.9 or later. `cargo deny` passes again, here and in the Monday check once 0.3.0
+  is on `main`.
+
+### 130. Screenshots without MusicBrainz (2026-12-28)
+- Taking the site's screenshots again for 0.3.0 failed for a whole day: MusicBrainz answered
+  only "busy" (503), and the shots that show its suggestions came out with the error instead.
+- Debug builds now take `PAUSETAPE_MB_RECORDED=<dir>`: each MusicBrainz request is answered from
+  a JSON file there when there is one, and a reply that had to be fetched is kept there.
+  `scripts/site-shots.py` points it at `scripts/site-shots-musicbrainz/`, where the demo's
+  replies are kept in the repository, so the shots come out the same whether or not
+  MusicBrainz is answering. Release builds always ask MusicBrainz.
+
+### 131. The Linux build, again (2026-12-28)
+- The Linux build had failed since `cargo update` for RUSTSEC-2026-0649 (124): `owned_ttf_parser`
+  0.25.3 made a field private that `ab_glyph` 0.2.32 read, in the window decorations Wayland
+  draws itself (`sctk-adwaita`), so only Linux compiled them. `ab_glyph` 0.2.33 asks for 0.25.3
+  and reads it the new way. macOS and Windows were never affected.
+
+### 132. The sample rate, as Windows plays it (2026-12-29)
+- Windows plays each output at the rate set for it in Sound settings (the output's Properties ›
+  Advanced) and converts what it's sent to that rate. So a rate chosen in Settings, or each
+  song's own, never reached the output, yet Settings said it did: "the output plays at 192 kHz,
+  the song's own rate" through a USB DAC set to 96 kHz, whose highest rate is 96.
+- Settings now says the rate Windows plays at, and that the song is converted to it ("the
+  output plays at 96 kHz; this song is at 192 kHz, converted on the way"). With any choice but
+  *like the output*, a note says Windows plays the output at its own rate, and where to change
+  it. The choices stay. On Windows the help text no longer says a rate chosen is set on the
+  output itself.
+- macOS and Linux are unchanged: the rate is read where it's opened, as before.
+- Found testing 0.3.0 on Windows 11: the device's rate, read from the registry, stayed at
+  48 kHz, then at 96 kHz once set so in Sound settings, while the app asked for 44.1, 96 and
+  192 kHz. Test: what's said for each case (`the_rate_said_is_the_one_heard`).
+
+### 133. `zbus` 5.19.1, for RUSTSEC-2026-0724 (2026-12-29)
+- `zbus` 5.19.1 has the fix for the advisory let through in 129, so the zbus 5 that
+  `accesskit_unix` and `souvlaki` ask for can be used. `cargo update -p zbus` takes `zbus` and
+  `zbus_macros` from 5.19.0 to 5.19.1, and `deny.toml` no longer lets the advisory through:
+  `cargo deny check` passes without it.
+- Only Linux builds have `zbus`; macOS and Windows are unchanged.

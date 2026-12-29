@@ -1,0 +1,380 @@
+{
+  "artists": [
+    {
+      "aliases": [
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": "en",
+          "name": "Radiohead",
+          "primary": true,
+          "sort-name": "Radiohead",
+          "type": "Artist name",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "r/head",
+          "primary": null,
+          "sort-name": "r/head",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": "zh",
+          "name": "电台司令",
+          "primary": true,
+          "sort-name": "电台司令",
+          "type": "Artist name",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": "ja",
+          "name": "レディオヘッド",
+          "primary": true,
+          "sort-name": "れでぃおへっど",
+          "type": "Artist name",
+          "type-id": "894afba6-2816-3c24-8072-eadb66bd04bc"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Radiohead & Thom Yorke",
+          "primary": null,
+          "sort-name": "Radiohead & Thom Yorke",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Radio Head",
+          "primary": null,
+          "sort-name": "Radio Head",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        }
+      ],
+      "area": {
+        "id": "8a754a16-0027-3a29-b6d7-2b40ea0481ed",
+        "life-span": {
+          "ended": null
+        },
+        "name": "United Kingdom",
+        "sort-name": "United Kingdom",
+        "type": "Country",
+        "type-id": "06dd0ae4-8c74-30bb-b43d-95dcedf961de"
+      },
+      "begin-area": {
+        "id": "d840d4b3-8987-4626-928b-398de760cc24",
+        "life-span": {
+          "ended": null
+        },
+        "name": "Abingdon-on-Thames",
+        "sort-name": "Abingdon-on-Thames",
+        "type": "City",
+        "type-id": "6fd8f29a-3d0a-32fc-980d-ea697b69da78"
+      },
+      "country": "GB",
+      "id": "a74b1b7f-71a5-4011-9441-d0b5e4122711",
+      "isnis": [
+        "0000000115475162"
+      ],
+      "life-span": {
+        "begin": "1991",
+        "ended": null
+      },
+      "name": "Radiohead",
+      "score": 100,
+      "sort-name": "Radiohead",
+      "tags": [
+        {
+          "count": 19,
+          "name": "rock"
+        },
+        {
+          "count": 14,
+          "name": "electronic"
+        },
+        {
+          "count": 0,
+          "name": "post-rock"
+        },
+        {
+          "count": 44,
+          "name": "alternative rock"
+        },
+        {
+          "count": 3,
+          "name": "experimental"
+        },
+        {
+          "count": 14,
+          "name": "british"
+        },
+        {
+          "count": 0,
+          "name": "grunge"
+        },
+        {
+          "count": 1,
+          "name": "idm"
+        },
+        {
+          "count": 1,
+          "name": "uk"
+        },
+        {
+          "count": 0,
+          "name": "britannique"
+        },
+        {
+          "count": 5,
+          "name": "indie rock"
+        },
+        {
+          "count": 2,
+          "name": "electronica"
+        },
+        {
+          "count": 2,
+          "name": "alternative"
+        },
+        {
+          "count": 2,
+          "name": "britpop"
+        },
+        {
+          "count": 30,
+          "name": "art rock"
+        },
+        {
+          "count": 1,
+          "name": "post-grunge"
+        },
+        {
+          "count": 14,
+          "name": "experimental rock"
+        },
+        {
+          "count": 1,
+          "name": "english"
+        },
+        {
+          "count": 1,
+          "name": "chamber pop"
+        },
+        {
+          "count": 0,
+          "name": "parlophone"
+        },
+        {
+          "count": -1,
+          "name": "england"
+        },
+        {
+          "count": 1,
+          "name": "indietronica"
+        },
+        {
+          "count": 0,
+          "name": "melancholic"
+        },
+        {
+          "count": 1,
+          "name": "oxford"
+        },
+        {
+          "count": 1,
+          "name": "crossover prog"
+        },
+        {
+          "count": 0,
+          "name": "bootleg"
+        },
+        {
+          "count": 0,
+          "name": "rock and indie"
+        },
+        {
+          "count": 1,
+          "name": "britrock"
+        },
+        {
+          "count": 1,
+          "name": "electronic rock"
+        },
+        {
+          "count": 1,
+          "name": "ambient pop"
+        },
+        {
+          "count": -1,
+          "name": "c’était mieux avant"
+        },
+        {
+          "count": 3,
+          "name": "art pop"
+        },
+        {
+          "count": 0,
+          "name": "nude"
+        },
+        {
+          "count": 0,
+          "name": "trap edm"
+        },
+        {
+          "count": -1,
+          "name": "sacred cows"
+        },
+        {
+          "count": 2,
+          "name": "alternative rock music"
+        },
+        {
+          "count": 0,
+          "name": "lolicore"
+        },
+        {
+          "count": 2,
+          "name": "post-britpop"
+        },
+        {
+          "count": 2,
+          "name": "progressive rock music"
+        },
+        {
+          "count": -1,
+          "name": "1992-1998"
+        },
+        {
+          "count": 0,
+          "name": "new grave"
+        },
+        {
+          "count": 1,
+          "name": "vyrzukhisuc-artiest"
+        }
+      ],
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+    },
+    {
+      "aliases": [
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Radiohead",
+          "primary": null,
+          "sort-name": "Radiohead",
+          "type": "Search hint",
+          "type-id": "1937e404-b981-3cb7-8151-4c86ebfc8d8e"
+        },
+        {
+          "begin-date": null,
+          "end-date": null,
+          "locale": null,
+          "name": "Shindig",
+          "primary": null,
+          "sort-name": "Shindig",
+          "type": null
+        }
+      ],
+      "area": {
+        "id": "d840d4b3-8987-4626-928b-398de760cc24",
+        "life-span": {
+          "ended": null
+        },
+        "name": "Abingdon-on-Thames",
+        "sort-name": "Abingdon-on-Thames",
+        "type": "City",
+        "type-id": "6fd8f29a-3d0a-32fc-980d-ea697b69da78"
+      },
+      "begin-area": {
+        "id": "d840d4b3-8987-4626-928b-398de760cc24",
+        "life-span": {
+          "ended": null
+        },
+        "name": "Abingdon-on-Thames",
+        "sort-name": "Abingdon-on-Thames",
+        "type": "City",
+        "type-id": "6fd8f29a-3d0a-32fc-980d-ea697b69da78"
+      },
+      "disambiguation": "pre‐Radiohead group, until 1991",
+      "id": "c74f4726-2671-4011-81b6-f70da905c05a",
+      "life-span": {
+        "begin": "1985",
+        "end": "1991",
+        "ended": true
+      },
+      "name": "On a Friday",
+      "score": 64,
+      "sort-name": "On a Friday",
+      "tags": [
+        {
+          "count": 1,
+          "name": "indie pop"
+        },
+        {
+          "count": 1,
+          "name": "uk"
+        },
+        {
+          "count": 1,
+          "name": "oxford"
+        },
+        {
+          "count": 1,
+          "name": "united kingdom"
+        },
+        {
+          "count": 0,
+          "name": "successor"
+        }
+      ],
+      "type": "Group",
+      "type-id": "e431f5f6-b5d2-343d-8b36-72607fffb74b"
+    },
+    {
+      "disambiguation": "Capsmusic LTD. artist",
+      "id": "3ecaa799-94ae-45cd-9ad1-bcabae4073e1",
+      "life-span": {
+        "ended": null
+      },
+      "name": "radiohead 3",
+      "score": 62,
+      "sort-name": "radiohead 3"
+    },
+    {
+      "id": "33bfaa56-037f-4f7d-9a0a-c2412c636e56",
+      "life-span": {
+        "ended": null
+      },
+      "name": "Radiohead 2",
+      "score": 62,
+      "sort-name": "Radiohead 2"
+    },
+    {
+      "id": "118b7a68-9249-4f5a-91f4-1fd046c07f8f",
+      "life-span": {
+        "ended": null
+      },
+      "name": "DJ Radiohead",
+      "score": 62,
+      "sort-name": "Radiohead, DJ"
+    }
+  ],
+  "count": 30,
+  "created": "2026-12-28T17:37:13.016Z",
+  "offset": 0
+}

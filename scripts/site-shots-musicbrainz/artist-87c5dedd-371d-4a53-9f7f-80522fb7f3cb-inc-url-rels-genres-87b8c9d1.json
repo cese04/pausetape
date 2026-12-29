@@ -1,0 +1,1515 @@
+{
+  "area": {
+    "disambiguation": "",
+    "id": "48802a32-075a-3805-a183-277c66047693",
+    "iso-3166-1-codes": [
+      "IS"
+    ],
+    "name": "Iceland",
+    "sort-name": "Iceland",
+    "type": null,
+    "type-id": null
+  },
+  "begin-area": {
+    "disambiguation": "",
+    "id": "e498a3ef-704c-462e-b144-6e6fc108a6f2",
+    "iso-3166-2-codes": [
+      "IS-0"
+    ],
+    "name": "Reykjavík",
+    "sort-name": "Reykjavík",
+    "type": null,
+    "type-id": null
+  },
+  "country": "IS",
+  "disambiguation": "",
+  "end-area": null,
+  "gender": "Female",
+  "gender-id": "93452b5a-a947-30c8-934f-6a4056b151c2",
+  "genres": [
+    {
+      "count": 3,
+      "disambiguation": "",
+      "id": "8301f73c-9166-4108-bfeb-4fd22dc19083",
+      "name": "alternative dance"
+    },
+    {
+      "count": 7,
+      "disambiguation": "",
+      "id": "d3ebe947-7c03-43f5-b333-09379881b0f6",
+      "name": "alternative pop"
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "ceeaa283-5d7b-4202-8d1d-e25d116b2a18",
+      "name": "alternative rock"
+    },
+    {
+      "count": 3,
+      "disambiguation": "",
+      "id": "608b0471-7531-4854-a348-e698c69cb699",
+      "name": "ambient"
+    },
+    {
+      "count": 3,
+      "disambiguation": "",
+      "id": "2cdcecfe-3e7c-4055-ab34-78eceabe4d9b",
+      "name": "ambient pop"
+    },
+    {
+      "count": 24,
+      "disambiguation": "",
+      "id": "930ef127-3653-4677-9b95-ecc90c7c1a14",
+      "name": "art pop"
+    },
+    {
+      "count": 4,
+      "disambiguation": "",
+      "id": "b1c0c2ad-e5ae-4bb6-a1be-d66e195fd2d7",
+      "name": "avant-garde"
+    },
+    {
+      "count": 8,
+      "disambiguation": "",
+      "id": "0e7a3c6a-4fbc-4b66-8201-9196032768ac",
+      "name": "avant-garde pop"
+    },
+    {
+      "count": 4,
+      "disambiguation": "",
+      "id": "150eb95a-7739-4fde-a5fe-b62ca576a928",
+      "name": "baroque pop"
+    },
+    {
+      "count": 1,
+      "disambiguation": "",
+      "id": "3b8f3f65-6caa-47c8-b076-fa59dfb69c43",
+      "name": "breakbeat"
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "bab69b07-8bb9-4415-b666-c37609cef80b",
+      "name": "club"
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "e5bba957-8c91-496a-a675-c6d0c6b51c33",
+      "name": "dance"
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "cc38aba3-48ed-439a-83b9-f81a34a66598",
+      "name": "downtempo"
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "3976e9ba-16d0-461d-b732-99408a0374ba",
+      "name": "edm"
+    },
+    {
+      "count": 28,
+      "disambiguation": "",
+      "id": "89255676-1f14-4dd8-bbad-fca839d6aff4",
+      "name": "electronic"
+    },
+    {
+      "count": 7,
+      "disambiguation": "",
+      "id": "53a3cea3-17af-4421-a07a-5824b540aeb5",
+      "name": "electronica"
+    },
+    {
+      "count": 32,
+      "disambiguation": "",
+      "id": "68c81274-5770-4e7b-a4bf-ab0d7d425d99",
+      "name": "experimental"
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "65c97e89-b42b-45c2-a70e-0eca1b8f0ff7",
+      "name": "experimental rock"
+    },
+    {
+      "count": 4,
+      "disambiguation": "",
+      "id": "ec5a14c7-7793-46dc-b858-470183eb63f7",
+      "name": "folktronica"
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "e254f865-58ea-4483-9b2f-1bc65febcd71",
+      "name": "future bass"
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "a2782cb6-1cd0-477c-a61d-b3f8b42dd1b3",
+      "name": "house"
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "8eb583f1-4fd7-460c-8246-dcdccc0e3ef9",
+      "name": "idm"
+    },
+    {
+      "count": 1,
+      "disambiguation": "",
+      "id": "060beed7-e597-4c42-8e25-5bf8bd5dd3cb",
+      "name": "industrial"
+    },
+    {
+      "count": 1,
+      "disambiguation": "",
+      "id": "a715278f-1580-409f-8078-4ffbc800e08b",
+      "name": "jazz"
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "7369bb8b-3399-4180-8cb2-4e37e0e7b0e7",
+      "name": "latin"
+    },
+    {
+      "count": 5,
+      "disambiguation": "",
+      "id": "32bea60c-e201-4241-8ed4-228636d34a97",
+      "name": "leftfield"
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "911c7bbb-172d-4df8-9478-dbff4296e791",
+      "name": "pop"
+    },
+    {
+      "count": 9,
+      "disambiguation": "",
+      "id": "489ebed8-1299-4761-ba0b-29d381085f82",
+      "name": "progressive pop"
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "0e3fc579-2d24-4f20-9dae-736e1ec78798",
+      "name": "rock"
+    },
+    {
+      "count": 2,
+      "disambiguation": "",
+      "id": "9a339aa8-a0e5-450c-95a7-b11517bb508f",
+      "name": "trap"
+    },
+    {
+      "count": 12,
+      "disambiguation": "",
+      "id": "45eb1d9c-588c-4dc8-9394-a14b7c8f02bc",
+      "name": "trip hop"
+    }
+  ],
+  "id": "87c5dedd-371d-4a53-9f7f-80522fb7f3cb",
+  "ipis": [
+    "00055405100",
+    "00256617158",
+    "00284222376"
+  ],
+  "isnis": [
+    "0000000110013823"
+  ],
+  "life-span": {
+    "begin": "1965-11-21",
+    "end": null,
+    "ended": false
+  },
+  "name": "Björk",
+  "relations": [
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "allmusic",
+      "type-id": "6b3e3c85-0002-4f34-aca6-80ace0d7e846",
+      "url": {
+        "id": "c9977413-cfac-46fd-be98-bf6c47e2bc61",
+        "resource": "https://www.allmusic.com/artist/mn0000769444"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "bandcamp",
+      "type-id": "c550166e-0548-4a18-b1d4-e2ae423a3e88",
+      "url": {
+        "id": "a03dac9e-3441-45c4-8a14-1ba34b7397e9",
+        "resource": "https://bjork.bandcamp.com/"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "bandsintown",
+      "type-id": "ea45ed3d-2d5e-456e-8c32-94b6f51426e2",
+      "url": {
+        "id": "2e6fcc71-9475-4daf-bdd4-12b753d21501",
+        "resource": "https://www.bandsintown.com/a/1384"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": "2020-11-19",
+      "ended": true,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "BBC Music page",
+      "type-id": "d028a975-000c-4525-9333-d3c8425e4b54",
+      "url": {
+        "id": "652719d2-e20e-4a0c-b228-3e468b10076d",
+        "resource": "https://www.bbc.co.uk/music/artists/87c5dedd-371d-4a53-9f7f-80522fb7f3cb"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "discography page",
+      "type-id": "4fb0eeec-a6eb-4ae3-ad52-b55765b94e8f",
+      "url": {
+        "id": "5c3b91c6-e6ec-4463-9762-c3a707b13d4a",
+        "resource": "https://77island.bjork.info/"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "discography page",
+      "type-id": "4fb0eeec-a6eb-4ae3-ad52-b55765b94e8f",
+      "url": {
+        "id": "6113461b-85b2-4343-9d49-92f21476ba68",
+        "resource": "https://www.soundamental.org/artistes/Bj%C3%B6rk"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "discogs",
+      "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+      "url": {
+        "id": "83b691bb-3e31-4e95-b1f2-c29aa3132562",
+        "resource": "https://www.discogs.com/artist/1373"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "Björk Guðmundsdóttir",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "discogs",
+      "type-id": "04a5b104-a4c2-4bac-99a1-7b837c37d9e4",
+      "url": {
+        "id": "040ab0bb-2231-4ed7-af2b-4ee2e2da3440",
+        "resource": "https://www.discogs.com/artist/517951"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "fanpage",
+      "type-id": "f484f897-81cc-406e-96f9-cd799a04ee24",
+      "url": {
+        "id": "b094b007-d0ec-4fd4-9df5-2d79bfd13c61",
+        "resource": "https://www.bjork.fr/"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "Björk Guðmundsdóttir",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "free streaming",
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "url": {
+        "id": "5012bd4c-1a75-4ef3-a937-bf0a724ff973",
+        "resource": "https://open.spotify.com/artist/3HDfNAh4MpiptvaJP9We0w"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "free streaming",
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "url": {
+        "id": "21e32a66-8af3-4933-b4dc-52ada48905bb",
+        "resource": "https://open.spotify.com/artist/7w29UYBi0qsHi5RTcv3lmA"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "free streaming",
+      "type-id": "769085a1-c2f7-4c24-a532-2375a77693bd",
+      "url": {
+        "id": "9895d2f7-9f7f-4cc6-a609-7eac1b5d2b9a",
+        "resource": "https://www.deezer.com/artist/630"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "image",
+      "type-id": "221132e9-e30e-43f2-a741-15afc4c5fa7c",
+      "url": {
+        "id": "4b91b288-c791-433c-ad58-bc833dad3fd0",
+        "resource": "https://commons.wikimedia.org/wiki/File:Bj%C3%B6rk_1997.jpg"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "image",
+      "type-id": "221132e9-e30e-43f2-a741-15afc4c5fa7c",
+      "url": {
+        "id": "a42f3d0b-5e2f-45d2-a0a8-8bf12eb274f7",
+        "resource": "https://commons.wikimedia.org/wiki/File:Bj%C3%B6rk_and_the_Swan_Dress.jpg"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "image",
+      "type-id": "221132e9-e30e-43f2-a741-15afc4c5fa7c",
+      "url": {
+        "id": "fc27c31a-2f28-41fd-9ad0-968d53ef7fc4",
+        "resource": "https://commons.wikimedia.org/wiki/File:Bj%C3%B6rk_by_deep_schismic_at_Big_Day_Out_2008,_Melbourne_Flemington_Racecourse.jpg"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "image",
+      "type-id": "221132e9-e30e-43f2-a741-15afc4c5fa7c",
+      "url": {
+        "id": "97faf4af-a2d3-4cb1-9815-7ec00e50d38b",
+        "resource": "https://commons.wikimedia.org/wiki/File:Bj%C3%B6rk_performing_at_Cirque_en_Chantier_1_edit.jpg"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "image",
+      "type-id": "221132e9-e30e-43f2-a741-15afc4c5fa7c",
+      "url": {
+        "id": "246a736f-1a96-4f39-91d5-13355684a224",
+        "resource": "https://commons.wikimedia.org/wiki/File:Bjork_at_eden_project.jpg"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "image",
+      "type-id": "221132e9-e30e-43f2-a741-15afc4c5fa7c",
+      "url": {
+        "id": "1bb5b45d-b4d2-45ac-a696-bf3c36b24918",
+        "resource": "https://commons.wikimedia.org/wiki/File:Bjork_Orkestral_Paris_(cropped).png"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "image",
+      "type-id": "221132e9-e30e-43f2-a741-15afc4c5fa7c",
+      "url": {
+        "id": "9bb92bde-c354-4a6b-8775-b28a0a4374b8",
+        "resource": "https://commons.wikimedia.org/wiki/File:Bjork_RAH210916-4_(cropped).jpg"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "image",
+      "type-id": "221132e9-e30e-43f2-a741-15afc4c5fa7c",
+      "url": {
+        "id": "37a5e605-af34-462e-b29d-c7b8844e5df3",
+        "resource": "https://commons.wikimedia.org/wiki/File:Early_Bj%C3%B6rk.jpg"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "IMDb",
+      "type-id": "94c8b0cc-4477-4106-932c-da60e63de61c",
+      "url": {
+        "id": "46b4ac12-42ac-4409-8646-9271e02024d8",
+        "resource": "https://www.imdb.com/name/nm0001951/"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "last.fm",
+      "type-id": "08db8098-c0df-4b78-82c3-c8697b4bba7f",
+      "url": {
+        "id": "00610113-eb14-4d94-80dd-08edd251fa43",
+        "resource": "https://www.last.fm/music/Bj%C3%B6rk"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "lyrics",
+      "type-id": "e4d73442-3762-45a8-905c-401da65544ed",
+      "url": {
+        "id": "e8fa83ca-2e95-4bac-b268-fbae8dde42ad",
+        "resource": "https://genius.com/artists/Bjork"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "lyrics",
+      "type-id": "e4d73442-3762-45a8-905c-401da65544ed",
+      "url": {
+        "id": "63ec4f8f-0a29-4061-9727-04e65bcef47b",
+        "resource": "https://muzikum.eu/en/bjork/lyrics"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "myspace",
+      "type-id": "bac47923-ecde-4b59-822e-d08f0cd10156",
+      "url": {
+        "id": "7c77f486-5479-4c54-969c-c9a9b490a1c9",
+        "resource": "https://myspace.com/bjork"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "official homepage",
+      "type-id": "fe33d22f-c3b0-4d68-bd53-a856badf2b15",
+      "url": {
+        "id": "34b3a998-5bf1-41fe-87af-ac8682c22f50",
+        "resource": "https://bjork.com/"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "3975b3d3-a001-4c66-a08f-4cde56c64772",
+        "resource": "http://id.loc.gov/authorities/names/n96008064"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "06588633-6dd7-4d14-9924-1b33ae654da9",
+        "resource": "https://catalogue.bnf.fr/ark:/12148/cb13193587m"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "7f8416d4-2cdd-42c6-b266-36f5c32f60ed",
+        "resource": "https://d-nb.info/gnd/119525054"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "fd945663-7f74-4355-9954-e81f01de9ffc",
+        "resource": "https://id.oclc.org/worldcat/entity/E39PBJgHd9vDK9tvrtQQDrCJDq"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "7b48cf6e-2f79-4d2d-a72f-79d674f50244",
+        "resource": "https://imvdb.com/n/bjork"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "65dd1192-2b4a-440e-b4e4-606f09c384bf",
+        "resource": "https://musicmoz.org/Bands_and_Artists/B/Bj%C3%B6rk/"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "24a10591-a027-4ace-8be4-e500ed226804",
+        "resource": "https://nla.gov.au/anbd.aut-an41697182"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "468eefaa-eb03-4eb2-b5a9-1511a2847be6",
+        "resource": "http://soundtrackcollector.com/composer/1611/"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "14b61a8c-904b-47ae-b352-ba593eeff877",
+        "resource": "https://ra.co/dj/bjork"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "3b8ba7c0-b17a-4df7-95df-48bd4836fa62",
+        "resource": "https://rateyourmusic.com/artist/bjork"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "ba065c0e-1377-4d41-81dc-c3926e07a232",
+        "resource": "https://www.45cat.com/artist/bjork"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "9a304208-a8b3-45a3-b770-4cd667e8fdc6",
+        "resource": "https://www.musik-sammler.de/artist/bj%C3%B6rk/"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "530263c9-7761-4a36-a994-c4f3eb5db49b",
+        "resource": "https://www.progarchives.com/artist.asp?id=6072"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "8bd99cfa-323d-48cf-a72a-1c82c489977e",
+        "resource": "https://www.spirit-of-rock.com/en/band/Bjork"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "other databases",
+      "type-id": "d94fb61c-fa20-4e3c-a19a-71a949fb2c55",
+      "url": {
+        "id": "2f9e6b3b-0216-45bd-82c3-282484e0c830",
+        "resource": "https://www.whosampled.com/Bj%C3%B6rk/"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": "2020-10-12",
+      "ended": true,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "purchase for download",
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "url": {
+        "id": "62d4873a-61c6-46ae-8398-7e572300c8b7",
+        "resource": "https://play.google.com/store/music/artist?id=Auqqsmjisqujwi4o7hnilxiizbu"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "purchase for download",
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "url": {
+        "id": "f9dd7514-e30f-41ac-8e50-a3be843100e9",
+        "resource": "https://bleep.com/artist/453"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "purchase for download",
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "url": {
+        "id": "446cc9b4-4854-4325-9f22-76be485c090e",
+        "resource": "https://boomkat.com/artists/bjork"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "purchase for download",
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "url": {
+        "id": "ffd4603b-3073-484d-aa0a-234b8533de13",
+        "resource": "https://open.qobuz.com/artist/27940"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "purchase for download",
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "url": {
+        "id": "260845a0-4962-4507-aaa3-43113c560b97",
+        "resource": "https://uk.7digital.com/artist/bj%C3%B6rk"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "purchase for download",
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "url": {
+        "id": "2fcf81c3-779f-46d7-ad60-81126584143d",
+        "resource": "https://www.beatport.com/artist/-/29421"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "purchase for download",
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "url": {
+        "id": "bd8a64d5-7ca8-4bc4-8868-d2dc39291f8a",
+        "resource": "https://www.qobuz.com/us-en/interpreter/bjork/27940"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": true,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "purchase for download",
+      "type-id": "f8319a2f-f824-4617-81c8-be6560b3b203",
+      "url": {
+        "id": "dd9e7bc3-4753-4390-802a-79e1d53dd751",
+        "resource": "https://itunes.apple.com/is/artist/id295015"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "purchase for mail-order",
+      "type-id": "611b1862-67af-4253-a64f-34adba305d1d",
+      "url": {
+        "id": "f9dd7514-e30f-41ac-8e50-a3be843100e9",
+        "resource": "https://bleep.com/artist/453"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "purchase for mail-order",
+      "type-id": "611b1862-67af-4253-a64f-34adba305d1d",
+      "url": {
+        "id": "446cc9b4-4854-4325-9f22-76be485c090e",
+        "resource": "https://boomkat.com/artists/bjork"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "purchase for mail-order",
+      "type-id": "611b1862-67af-4253-a64f-34adba305d1d",
+      "url": {
+        "id": "b638aaa9-60f4-4276-a1ea-ed72f8bcf50f",
+        "resource": "https://www.amazon.com/-/e/B000AQ35IS"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "secondhandsongs",
+      "type-id": "79c5b84d-a206-4f4c-9832-78c028c312c3",
+      "url": {
+        "id": "43194b5a-e079-4845-bc80-c113dadd1721",
+        "resource": "https://secondhandsongs.com/artist/13053"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "setlistfm",
+      "type-id": "bf5d0d5e-27a1-4e94-9df7-3cdc67b3b207",
+      "url": {
+        "id": "d99b528f-6aac-481b-92b8-2e7eb2485401",
+        "resource": "https://www.setlist.fm/setlists/bjork-3bd7bc24.html"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": "2019-04",
+      "ended": true,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "social network",
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "url": {
+        "id": "d9a2fc55-64be-4705-a1b7-53f637cc78b1",
+        "resource": "https://plus.google.com/111606759930100295781"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "social network",
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "url": {
+        "id": "5208c561-08db-43b0-9d20-fd747b875a9e",
+        "resource": "https://twitter.com/bjork"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "social network",
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "url": {
+        "id": "a11fbdf9-a51c-4a16-957a-464738f52dc4",
+        "resource": "https://www.facebook.com/bjork"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "social network",
+      "type-id": "99429741-f3f6-484b-84f8-23af51991770",
+      "url": {
+        "id": "43a10126-ca73-449d-ad3a-c0a1a24db1ea",
+        "resource": "https://www.instagram.com/bjork/"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "songkick",
+      "type-id": "aac9c4bc-a5b9-30b8-9839-e3ac314c6e58",
+      "url": {
+        "id": "387125b6-3088-4cd2-928a-493bbe0bb06f",
+        "resource": "https://www.songkick.com/artists/492728"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "soundcloud",
+      "type-id": "89e4a949-0976-440d-bda1-5f772c1e5710",
+      "url": {
+        "id": "2a287af2-5c9f-48b6-be57-a01a5a5ada75",
+        "resource": "https://soundcloud.com/bjork"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "streaming",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "url": {
+        "id": "0e88db72-0fb0-48d9-912d-092d1492f444",
+        "resource": "https://music.apple.com/is/artist/295015"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "streaming",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "url": {
+        "id": "45ebd314-8aa8-4bfd-81d3-5bcaf3554503",
+        "resource": "https://music.apple.com/us/artist/295015"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "streaming",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "url": {
+        "id": "ffd4603b-3073-484d-aa0a-234b8533de13",
+        "resource": "https://open.qobuz.com/artist/27940"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "streaming",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "url": {
+        "id": "6930597c-5dce-4779-ae4f-4a01fe880804",
+        "resource": "https://tidal.com/artist/16992"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "streaming",
+      "type-id": "63cc5d1f-f096-4c94-a43f-ecb32ea94161",
+      "url": {
+        "id": "bd8a64d5-7ca8-4bc4-8868-d2dc39291f8a",
+        "resource": "https://www.qobuz.com/us-en/interpreter/bjork/27940"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "VIAF",
+      "type-id": "e8571dcc-35d4-4e91-a577-a3382fd84460",
+      "url": {
+        "id": "6d3f8f12-9c06-40df-8ec0-8cf99e36253d",
+        "resource": "http://viaf.org/viaf/102392116"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "video channel",
+      "type-id": "d86c9450-b6d0-4760-a275-e7547495b48b",
+      "url": {
+        "id": "10b8a583-e3b7-4c29-827e-a57a1e34c178",
+        "resource": "https://vimeo.com/bjorkdotcom"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "wikidata",
+      "type-id": "689870a4-a1e4-4912-b17f-7b2664215698",
+      "url": {
+        "id": "b5a88837-b637-420a-a2a3-c229650dc7ed",
+        "resource": "https://www.wikidata.org/wiki/Q42455"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "BjorkVEVO",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "youtube",
+      "type-id": "6a540e5b-58c6-4192-b6ba-dbc71ec8fcf0",
+      "url": {
+        "id": "d57d370f-8584-4a4f-8aa1-fac5eef32420",
+        "resource": "https://www.youtube.com/channel/UC3gFWWoafWkcc4gtiPutudQ"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "youtube",
+      "type-id": "6a540e5b-58c6-4192-b6ba-dbc71ec8fcf0",
+      "url": {
+        "id": "1b4bae42-e0a2-498c-86d1-883948706573",
+        "resource": "https://www.youtube.com/channel/UCFbRdRGijPR4oBjQ0fVCSmw"
+      }
+    },
+    {
+      "attribute-ids": {},
+      "attribute-values": {},
+      "attributes": [],
+      "begin": null,
+      "direction": "forward",
+      "end": null,
+      "ended": false,
+      "source-credit": "",
+      "target-credit": "",
+      "target-type": "url",
+      "type": "youtube music",
+      "type-id": "631712a0-7525-42ba-b7a3-605aa7a238c4",
+      "url": {
+        "id": "e96fdc56-1ee7-4038-9f6a-a0c01ee72278",
+        "resource": "https://music.youtube.com/channel/UCAjidy3vxRkgGVNIFqZMl_Q"
+      }
+    }
+  ],
+  "sort-name": "Björk",
+  "type": "Person",
+  "type-id": "b6e035f4-3ce9-331c-97df-83397230b0df"
+}

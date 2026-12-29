@@ -272,27 +272,52 @@ fn sample_rate(app: &mut App, ui: &mut Ui) {
     }
     let playing = st.path.is_some();
     if let Some(out) = st.rate {
-        let mut line = format!("the output plays at {}", khz(out));
-        match st.song_rate.filter(|_| playing) {
-            Some(song) if song != out => line.push_str(&format!("; this song is at {}, converted on the way", khz(song))),
-            Some(_) => line.push_str(", the song's own rate"),
-            None => {}
-        }
+        let (line, warning) = rate_lines(chosen, out, st.mixed, st.song_rate.filter(|_| playing));
         ui.label(RichText::new(line).size(font::UI).color(ink.muted));
-        // Asked for a rate the output didn't take.
-        let wanted = match chosen {
-            Rate::Fixed(r) => Some(r),
-            Rate::Song => st.song_rate.filter(|_| playing),
-            Rate::Output => None,
-        };
-        if let Some(r) = wanted.filter(|&r| r != out) {
-            ui.label(RichText::new(format!("This output won't play at {}, so it plays at {}.", khz(r), khz(out))).size(font::UI).color(ink.warn));
+        if let Some(w) = warning {
+            ui.label(RichText::new(w).size(font::UI).color(ink.warn));
         }
     }
     help(
         ui,
-        "Songs at another rate than the output's are converted on the way. With each song's own, the output changes to the rate of each song as it begins, so none is converted; where the rate changes between songs there's a short pause. A rate chosen here is set on the output itself, so the system and other apps play at it too while Pausetape plays.",
+        if cfg!(windows) {
+            "Songs at another rate than the output's are converted on the way. Windows plays each output at the rate set for it in Sound settings, and converts what it's sent to that rate, whatever is chosen here."
+        } else {
+            "Songs at another rate than the output's are converted on the way. With each song's own, the output changes to the rate of each song as it begins, so none is converted; where the rate changes between songs there's a short pause. A rate chosen here is set on the output itself, so the system and other apps play at it too while Pausetape plays."
+        },
     );
+}
+
+/// What's said below the choice of rate: what the output plays at and whether the song is
+/// converted, then a warning when that isn't what was asked for. `out` is the rate the output
+/// was opened at; `mixed`, the system's own rate for it where it converts to that (Windows),
+/// which is then what's heard; `song`, the rate of the song playing.
+fn rate_lines(chosen: crate::audio::Rate, out: u32, mixed: Option<u32>, song: Option<u32>) -> (String, Option<String>) {
+    use crate::audio::Rate;
+    let heard = mixed.unwrap_or(out);
+    let mut line = format!("the output plays at {}", khz(heard));
+    match song {
+        Some(s) if s != heard => line.push_str(&format!("; this song is at {}, converted on the way", khz(s))),
+        Some(_) => line.push_str(", the song's own rate"),
+        None => {}
+    }
+    let warning = match mixed {
+        // Windows doesn't let the choice change the output's rate.
+        Some(m) if chosen != Rate::Output => Some(format!(
+            "Windows plays this output at {}, the rate set for it in Sound settings (the output's Properties › Advanced), and converts what Pausetape sends to it. To play at another rate, change it there.",
+            khz(m)
+        )),
+        // Asked for a rate the output didn't take.
+        _ => {
+            let wanted = match chosen {
+                Rate::Fixed(r) => Some(r),
+                Rate::Song => song,
+                Rate::Output => None,
+            };
+            wanted.filter(|&r| r != out).map(|r| format!("This output won't play at {}, so it plays at {}.", khz(r), khz(out)))
+        }
+    };
+    (line, warning)
 }
 
 /// A sample rate in kHz: "44.1 kHz", "96 kHz".
@@ -313,4 +338,30 @@ enum Undo {
     Merge(usize),
     Reject(String, String),
     Name(String),
+}
+
+#[cfg(test)]
+mod tests {
+    use super::rate_lines;
+    use crate::audio::Rate;
+
+    #[test]
+    fn the_rate_said_is_the_one_heard() {
+        // The output itself follows the song (macOS): nothing converted, nothing to warn of.
+        assert_eq!(rate_lines(Rate::Song, 96_000, None, Some(96_000)), ("the output plays at 96 kHz, the song's own rate".into(), None));
+        // An output that won't take the song's rate.
+        let (line, warning) = rate_lines(Rate::Song, 48_000, None, Some(192_000));
+        assert_eq!(line, "the output plays at 48 kHz; this song is at 192 kHz, converted on the way");
+        assert_eq!(warning.as_deref(), Some("This output won't play at 192 kHz, so it plays at 48 kHz."));
+        // Windows mixes at its own rate: the stream at 192 kHz is heard at 96, and the choice
+        // can't change that.
+        let (line, warning) = rate_lines(Rate::Song, 192_000, Some(96_000), Some(192_000));
+        assert_eq!(line, "the output plays at 96 kHz; this song is at 192 kHz, converted on the way");
+        assert!(warning.is_some_and(|w| w.starts_with("Windows plays this output at 96 kHz")));
+        let (line, warning) = rate_lines(Rate::Fixed(44_100), 44_100, Some(48_000), None);
+        assert_eq!(line, "the output plays at 48 kHz");
+        assert!(warning.is_some());
+        // Like the output, on Windows: the line alone, as it's what was asked for.
+        assert_eq!(rate_lines(Rate::Output, 48_000, Some(48_000), Some(44_100)), ("the output plays at 48 kHz; this song is at 44.1 kHz, converted on the way".into(), None));
+    }
 }

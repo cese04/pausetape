@@ -1,6 +1,6 @@
 # Pausetape: progress and roadmap
 
-*Last updated: 2026-11-21, for 0.2.0. Section 1 was written before the sidebar replaced the tabs, and still describes them; the [CHANGELOG](../CHANGELOG.md) is the full record.*
+*Last updated: 2026-12-27, for 0.3.0 (the player and the roadmap; the rest as for 0.2.0). Section 1 was written before the sidebar replaced the tabs, and still describes them; the [CHANGELOG](../CHANGELOG.md) is the full record.*
 
 Pausetape organises a music collection for the Snowsky Echo Mini running the
 [RECHO](https://recho.atzkey.workers.dev/) firmware. RECHO reads the SD card without writing to
@@ -35,7 +35,7 @@ Developed and run only on macOS so far; Windows and Linux are next (see [TESTING
 | **Layout on the card** | `Artist/1997 - Album/01 - Title.flac`; multi-disc `1-01`; compilations name the track artist. Names made safe for FAT (`AC/DC` → `AC-DC`), case-insensitive collisions avoided, plain byte copies so macOS leaves no `._` files, optional cleanup of existing `._` and `.DS_Store` files. |
 | **Playlists** | Built in the app; written to the card as folders of numbered **copies** (`_Playlists/Road Trip/01 - Artist - Title.flac`) plus an `.m3u8` for future firmware. Symlinks aren't possible on FAT/exFAT (see §4). |
 | **Formats** | Plays FLAC, MP3, WAV, AAC, ALAC, AIFF, Ogg, MP2, MKA, CAF directly. Through ffmpeg (bundled in the Mac app, offered by the Windows installer, installed separately on Linux): Dolby E-AC-3 and AC-3 (e.g. Atmos releases), TrueHD, DTS, Opus, APE, WavPack, WMA, converted once to a temporary stereo WAV. **Not Dolby AC-4**: FFmpeg has no decoder for it. The real codec inside M4A files is detected. Anything RECHO can't play gets a badge ("Dolby E-AC-3 · not on RECHO"), is counted in the card tab, and is converted for the card unless you choose otherwise there. |
-| **Player** | Cover art (embedded, else `cover.jpg`/`folder.jpg`…), a loudness waveform that doubles as the seek bar with a red playhead, round previous/play/next buttons, volume. Keys: space, ←/→ (±10 s), N/P. |
+| **Player** | Cover art (embedded, else `cover.jpg`/`folder.jpg`…), a loudness waveform that doubles as the seek bar with a red playhead, round previous/play/next buttons, shuffle and repeat (off, the queue, the song), volume. A queue with *Play next* and *Add to the queue*. Plays through the system's output or one chosen beside the controls, at the output's own sample rate, a fixed one, or each song's own (Settings). Keys: space, ←/→ (±10 s), N/P, S/R; the system's media keys and Now Playing (macOS, Windows, Linux), also while the window is hidden. |
 | **Mac app** | `scripts/package-macos.sh` makes a universal `.app` (47 MB) and `.dmg` (24 MB) for Apple Silicon + Intel, macOS 12+, with a minimal LGPL ffmpeg (8.3 MB) inside, icon, licences, and an ad-hoc signature (no Apple Developer Program yet). `--version` reports which ffmpeg is in use. See [DISTRIBUTION](DISTRIBUTION.md). |
 | **Windows installer** | `scripts/package-windows.sh` makes a per-user NSIS installer (11 MB) with a minimal LGPL ffmpeg (5.5 MB, cross-compiled by `scripts/build-ffmpeg-windows.sh`) as an option, ticked by default. See [DISTRIBUTION](DISTRIBUTION.md). |
 | **Automated builds** | GitHub Actions: `ci.yml` builds and tests on macOS, Windows and Linux on every push; `macos.yml` packages the DMG and `windows.yml` the Windows installer, attaching them to releases for `v*` tags. `ci.yml` and `macos.yml` have built releases since 0.1.0; `windows.yml` hasn't run yet. |
@@ -106,7 +106,8 @@ Developed and run only on macOS so far; Windows and Linux are next (see [TESTING
   write while it's being written would orphan the result.
 - Playlists list tracks by path. Paths are remapped after *Reorganise*, but files moved outside
   the app drop out of playlists (shown in red).
-- Library-wide notices show only the latest message; earlier ones are lost.
+- ~~Library-wide notices show only the latest message.~~ *Since 0.3.0* a clock at the right of
+  the status bar lists the session's messages.
 
 ---
 
@@ -231,12 +232,16 @@ Smaller items, ordered by value.
 
 ### Player
 
-- **Up-next queue** with shuffle and repeat, and *play next* / *add to queue* on any track. *M*
-  *Done 2026-11-05, but shuffle and repeat:* the queue opens from the player; *Play next* and
-  *Add to the queue* are in every right-click menu.
+- ~~**Up-next queue** with shuffle and repeat, and *play next* / *add to queue* on any track.~~
+  *Done 2026-11-05:* the queue opens from the player; *Play next* and *Add to the queue* are in
+  every right-click menu. *Shuffle and repeat done 2026-12-25* (CHANGELOG 125).
 - **Gapless playback** by queueing the next track in the audio engine ahead of time; matters
   for live albums and *Love* itself. *M*
-- **macOS media keys and Now Playing** (via the `souvlaki` crate). *M*
+- ~~**macOS media keys and Now Playing** (via the `souvlaki` crate).~~ *Done 2026-12-25* on
+  macOS, Windows and Linux (CHANGELOG 126); tested on macOS only.
+- ~~**The sample rate.**~~ *Done 2026-12-25* (CHANGELOG 128): the output's own, a fixed one, or
+  each song's own. Windows plays each output at the rate set in Sound settings, and Settings
+  says so (CHANGELOG 132).
 - **Loudness levelling** (ReplayGain tags, or computed from the waveform the app already
   makes). *M*
 
