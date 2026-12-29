@@ -11,6 +11,7 @@ mod card;
 mod library;
 mod lyrics;
 mod musicbrainz;
+mod nowplaying;
 mod platform;
 mod ui;
 

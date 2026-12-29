@@ -117,7 +117,52 @@ pub fn icon(ui: &mut Ui, icon: Icon, color: Color32) {
 /// Just an icon, for compact commands (move up, remove from list). `label` says what it does,
 /// on hover and to screen readers.
 pub fn icon_button(ui: &mut Ui, icon: Icon, label: &str) -> Response {
+    icon_button_with(ui, icon, label, ROW, ICON - 2.0, false)
+}
+
+/// `icon_button` in a square `side` across, its icon `drawn` across, in the warning colour when
+/// `warn` (something it controls needs a look).
+pub fn icon_button_with(ui: &mut Ui, icon: Icon, label: &str, side: f32, drawn: f32, warn: bool) -> Response {
     let ink = ink(ui);
+    let (rect, resp) = ui.allocate_exact_size(vec2(side, side), Sense::click());
+    name(ui, &resp, Role::Button, label);
+    focus_ring(ui, &resp, rect, 4.0);
+    let t = heat(ui, &resp);
+    if t > 0.0 {
+        ui.painter().rect_filled(rect, 4.0, ink.hover.gamma_multiply(t));
+    }
+    let color = if warn { ink.warn } else { warm(ink.muted, ink.text, t) };
+    icons::paint(ui.painter(), Rect::from_center_size(rect.center(), vec2(drawn, drawn)), icon, color);
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(label)
+}
+
+/// An icon that's on or off (shuffle, repeat): in the accent with a dot beneath while on, so
+/// it doesn't rest on colour alone. `drawn` is the icon's side inside the `side` square, which
+/// sits in the middle of a `slot` as tall as the buttons beside it, so they share a centre line.
+pub fn toggle_button(ui: &mut Ui, icon: Icon, label: &str, side: f32, slot: f32, drawn: f32, on: bool) -> Response {
+    let ink = ink(ui);
+    let (slot_rect, resp) = ui.allocate_exact_size(vec2(side, slot.max(side)), Sense::click());
+    let rect = Rect::from_center_size(slot_rect.center(), vec2(side, side));
+    resp.widget_info(|| WidgetInfo::selected(Role::CheckBox, ui.is_enabled(), on, label));
+    focus_ring(ui, &resp, rect, 4.0);
+    let t = heat(ui, &resp);
+    if t > 0.0 {
+        ui.painter().rect_filled(rect, 4.0, ink.hover.gamma_multiply(t));
+    }
+    let color = if on { ink.accent } else { warm(ink.muted, ink.text, t) };
+    let icon_rect = Rect::from_center_size(rect.center() - vec2(0.0, if on { 1.5 } else { 0.0 }), vec2(drawn, drawn));
+    icons::paint(ui.painter(), icon_rect, icon, color);
+    if on {
+        ui.painter().circle_filled(pos2(rect.center().x, icon_rect.bottom() + (rect.bottom() - icon_rect.bottom()) / 2.0), 1.5, ink.accent);
+    }
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(label)
+}
+
+/// The heart: filled, in the accent, on a favourite song; an outline otherwise. A click
+/// changes it (⌘L does too).
+pub fn heart_button(ui: &mut Ui, on: bool) -> Response {
+    let ink = ink(ui);
+    let label = if on { "Take out of Favorites" } else { "Add to Favorites" };
     let (rect, resp) = ui.allocate_exact_size(vec2(ROW, ROW), Sense::click());
     name(ui, &resp, Role::Button, label);
     focus_ring(ui, &resp, rect, 4.0);
@@ -125,8 +170,10 @@ pub fn icon_button(ui: &mut Ui, icon: Icon, label: &str) -> Response {
     if t > 0.0 {
         ui.painter().rect_filled(rect, 4.0, ink.hover.gamma_multiply(t));
     }
-    icons::paint(ui.painter(), rect.shrink((ROW - ICON) / 2.0 + 1.0), icon, warm(ink.muted, ink.text, t));
-    resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(label)
+    let (icon, color) = if on { (Icon::Loved, ink.accent) } else { (Icon::Heart, warm(ink.muted, ink.text, t)) };
+    icons::paint(ui.painter(), rect.shrink((ROW - ICON) / 2.0 + 1.0), icon, color);
+    let tip = format!("{label} ({})", ui.ctx().format_shortcut(&super::keys::FAVORITE));
+    resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(tip)
 }
 
 /// A fact that leads somewhere: icon and text in an outlined pill.

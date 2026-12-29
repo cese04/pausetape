@@ -30,7 +30,15 @@ pub struct Playlist {
     pub tracks: Vec<PathBuf>,
 }
 
+/// The favourites: the playlist by this name (any case), always kept, first, and never renamed,
+/// so card setups and the card's folder keep finding it (`App::toggle_favorites`).
+pub const FAVORITES: &str = "Favorites";
+
 impl Playlist {
+    pub fn is_favorites(&self) -> bool {
+        self.name.eq_ignore_ascii_case(FAVORITES)
+    }
+
     pub fn bytes(&self, by_path: &HashMap<&Path, &Track>) -> u64 {
         self.tracks.iter().filter_map(|p| by_path.get(p.as_path())).map(|t| t.size).sum()
     }

@@ -66,9 +66,11 @@ impl App {
                     // meanwhile); it's let go only if one of them is gone, since the audio thread
                     // knows the songs by their place in it.
                     let ids: Vec<PathBuf> = self.queue.iter().map(|&i| self.tracks[i].id()).collect();
-                    self.tracks = tracks;
+                    let before = std::mem::replace(&mut self.tracks, tracks);
                     let now: HashMap<PathBuf, usize> = self.tracks.iter().enumerate().map(|(i, t)| (t.id(), i)).collect();
                     self.queue = ids.iter().map(|id| now.get(id).copied()).collect::<Option<Vec<_>>>().unwrap_or_default();
+                    self.follow_unshuffled(&now, &before);
+                    self.tell_queue();
                     self.lookups.clear();
                     // Track numbers change with a new scan.
                     self.selected.clear();
@@ -95,6 +97,9 @@ impl App {
                         if r.errors.is_empty() { String::new() } else { format!(" · {} errors (first: {})", r.errors.len(), r.errors[0]) }
                     ));
                     playlist::remap(&mut self.saved.playlists, &r.moves);
+                    for w in &mut self.saved.writes {
+                        w.custom.remap(&r.moves);
+                    }
                     // Songs moved or retagged: the library reads them as they are now.
                     if !r.moves.is_empty() || r.tagged > 0 {
                         self.scan();

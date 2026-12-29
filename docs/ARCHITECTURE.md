@@ -74,6 +74,8 @@ src/
 ├── musicbrainz.rs     rate-limited API worker; lookups → proposed field changes; covers (Cover Art Archive);
 │                      an artist's entry: genres, years, links sorted into buy / listen / discover
 ├── lyrics.rs        lyrics: LRC lines with their times; a song's own (.lrc, tags), else LRCLIB's
+├── nowplaying.rs      the system's media keys and Now Playing (souvlaki): keys straight to the playback
+│                      thread, a thread of its own telling the system which song is on, so both work while hidden
 ├── library/           reading and understanding the music folder
 │   ├── track.rs       Track; which formats play on RECHO / here / not at all
 │   ├── scan.rs        incremental scan (database reuse), tag reading, folder-name inference
@@ -102,7 +104,8 @@ src/
 │   ├── volumes.rs     mounted drives (drive letters on Windows), free space, filesystem type
 │   └── playlist.rs    playlists, planned copies, export with .m3u8
 ├── audio/             playing music
-│   ├── player.rs      playback thread (rodio); owns the queue, so songs advance without the UI; edits it without stopping
+│   ├── player.rs      playback thread (rodio); owns the queue, so songs advance without the UI; edits it without stopping;
+│   │                  next and previous (for the buttons and the media keys alike)
 │   ├── decode.rs      Symphonia or ffmpeg (conversion cache), loudness envelope
 │   └── prefetch.rs    decoding a few seconds ahead of the output, so a busy disk isn't heard
 ├── app/               state and the glue between background work and the UI

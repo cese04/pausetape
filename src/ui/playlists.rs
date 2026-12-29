@@ -37,7 +37,19 @@ pub fn show(app: &mut App, ui: &mut Ui) {
                 muted(ui, "No playlist open. Make one with New playlist in the sidebar, or drag songs or albums onto it.");
                 return;
             };
+            let favorites = app.saved.playlists[pi].is_favorites();
             row(ui, |ui| {
+                if favorites {
+                    // Not to be renamed or deleted: card setups and the card's folder go by it.
+                    super::widgets::icon(ui, Icon::Loved, ink.accent);
+                    ui.label(RichText::new(&app.saved.playlists[pi].name).size(font::HEADING).color(ink.text));
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if !app.saved.playlists[pi].tracks.is_empty() && icon_link(ui, Icon::Play, "Play").clicked() {
+                            play = Some(0);
+                        }
+                    });
+                    return;
+                }
                 // The name is edited as a draft and taken when the field is left (Enter, Tab, a
                 // click elsewhere): card setups refer to playlists by name, so it's checked then.
                 let draft_id = egui::Id::unique(("playlist name", pi));
@@ -80,6 +92,10 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             };
             muted(ui, format!("{} tracks · {} · {on_card}", pl.tracks.len(), text::duration(dur))).on_hover_text(how);
             ui.add_space(S1);
+            if favorites && pl.tracks.is_empty() {
+                let key = ui.ctx().format_shortcut(&super::keys::FAVORITE);
+                muted(ui, format!("No favourites yet. Click the heart beside a song, in the library or the player, or press {key}: the song comes here, ready to play or to go on the card like any playlist."));
+            }
             ScrollArea::vertical().auto_shrink(false).max_height(ui.available_height() - 40.0).show(ui, |ui| {
                 let compact = app.saved.compact;
                 list_rows(ui, compact, |ui| {

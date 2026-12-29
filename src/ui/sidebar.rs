@@ -9,7 +9,7 @@ use super::layout::{ICON, ROW, S1, S2, S3, font};
 use super::text;
 use super::theme::ink;
 use super::widgets;
-use crate::app::{App, Tab};
+use crate::app::{App, SortBy, Tab};
 
 /// The sidebar's width; in a window narrower than `NARROW_BELOW`, only its icons.
 pub const WIDE: f32 = 224.0;
@@ -26,6 +26,8 @@ pub fn narrow(ctx: &egui::Context) -> bool {
 /// Where a click in the sidebar goes.
 enum Go {
     Albums,
+    /// The album table, latest added first.
+    Recent,
     Artists,
     Genres,
     /// The library through a search ("cover:no").
@@ -87,7 +89,16 @@ pub fn show(app: &mut App, ui: &mut Ui) {
         }
     };
     match go {
-        Go::Albums => library(app, String::new(), Some(true)),
+        Go::Albums => {
+            library(app, String::new(), Some(true));
+            if app.album_sort.0 == SortBy::Added {
+                app.album_sort = (SortBy::Artist, false);
+            }
+        }
+        Go::Recent => {
+            library(app, String::new(), Some(true));
+            app.album_sort = (SortBy::Added, true);
+        }
         Go::Artists => library(app, String::new(), Some(false)),
         Go::Genres => app.tab = Tab::Genres,
         Go::Search(s) => {
@@ -222,8 +233,14 @@ fn library(app: &mut App, ui: &mut Ui, narrow: bool, go: &mut Option<Go>) {
     });
     let in_library = app.tab == Tab::Library && app.filter.trim().is_empty() && !app.duplicates_only && !app.look_alikes_only;
     let albums: usize = app.index.artists.iter().map(|a| a.albums.len()).sum();
-    if item(ui, Icon::Library, "Albums", Some(text::count(albums)), in_library && app.saved.album_table, narrow).on_hover_text("a table of albums: sort by any column, select several").clicked() {
+    let by_date = app.album_sort.0 == SortBy::Added;
+    if item(ui, Icon::Library, "Albums", Some(text::count(albums)), in_library && app.saved.album_table && !by_date, narrow).on_hover_text("a table of albums: sort by any column, select several").clicked() {
         *go = Some(Go::Albums);
+    }
+    let recent = app.albums_added_within(30);
+    let r = item(ui, Icon::Recent, "Recently added", (recent > 0).then(|| text::count(recent)), in_library && app.saved.album_table && by_date, narrow);
+    if r.on_hover_text(format!("the albums, latest added first ({} in the last 30 days)", text::count(recent))).clicked() {
+        *go = Some(Go::Recent);
     }
     if item(ui, Icon::Artists, "Artists", Some(text::count(app.index.artists.len())), in_library && !app.saved.album_table, narrow).on_hover_text("albums by artist, with their songs").clicked() {
         *go = Some(Go::Artists);
@@ -287,7 +304,8 @@ fn playlists(app: &mut App, ui: &mut Ui, narrow: bool, go: &mut Option<Go>) {
     heading(ui, "playlists", narrow);
     for (i, p) in app.saved.playlists.iter().enumerate() {
         let active = app.tab == Tab::Playlists && app.active_playlist == Some(i);
-        let r = named(ui, Icon::Playlists, &p.name, Some(text::count(p.tracks.len())), active, narrow);
+        let count = Some(text::count(p.tracks.len()));
+        let r = if p.is_favorites() { item(ui, Icon::Loved, &p.name, count, active, narrow) } else { named(ui, Icon::Playlists, &p.name, count, active, narrow) };
         if let Some(songs) = super::drag::songs_to(ui, &r, r.rect) {
             *go = Some(Go::AddTo(i, songs));
         } else if r.clicked() {

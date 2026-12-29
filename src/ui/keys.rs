@@ -12,6 +12,7 @@ pub const SELECT_ALL: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAN
 pub const EDIT_TAGS: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::I);
 pub const CARD: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::D);
 pub const SYNC: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND.plus(Modifiers::SHIFT), Key::S);
+pub const FAVORITE: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::L);
 pub const UNDO: KeyboardShortcut = KeyboardShortcut::new(Modifiers::COMMAND, Key::Z);
 
 /// A click with the command key, and the command key with Return, named as the system names them.
@@ -28,12 +29,16 @@ pub fn list(ctx: &egui::Context) -> Vec<(String, &'static str)> {
         (f(&SELECT_ALL), "select everything shown"),
         (f(&EDIT_TAGS), "edit the tags of what's selected"),
         (f(&CARD), "send what's selected to the card, or take it off if it's all there"),
+        (f(&FAVORITE), "add what's selected, or else the song playing, to Favorites; again takes it out"),
         (f(&SYNC), "Sync the card"),
         (f(&UNDO), "undo the latest change to playlists or to what goes on the card"),
         ("Esc".into(), "clear the selection or the search; close a dialog"),
         ("Space".into(), "play or pause"),
         ("← →".into(), "back or forward 10 seconds"),
         ("N  P".into(), "next or previous song"),
+        ("S".into(), "shuffle the queue, or put it back in order"),
+        ("R".into(), "repeat the queue, then the song, then neither"),
+        ("media keys".into(), "play, pause, next and previous from the keyboard or headphones, also while the window is hidden"),
         ("Tab".into(), "move between controls; Space or Enter presses the one with the ring"),
         (format!("{}  {}  {}", f(&ZOOM_IN), f(&ZOOM_OUT), f(&ZOOM_RESET)), "larger or smaller text, or as designed (also in Settings)"),
     ]
@@ -59,13 +64,17 @@ pub fn nav_key(ui: &Ui, key: Key) -> Option<bool> {
     ui.input(|i| (i.key_pressed(key) && !i.modifiers.command && !i.modifiers.alt).then_some(i.modifiers.shift))
 }
 
-/// Shortcuts that work from any tab: search, Sync, undo.
+/// Shortcuts that work from any tab: search, Sync, undo, Favorites.
 pub fn global(app: &mut App, ui: &Ui) {
     if taken(app, ui) {
         return;
     }
     if pressed(ui, &UNDO) {
         app.undo_last();
+    }
+    if pressed(ui, &FAVORITE) {
+        let songs = app.favorite_target();
+        app.toggle_favorites(&songs);
     }
     if pressed(ui, &SEARCH) {
         if !matches!(app.tab, Tab::Library | Tab::Card) {

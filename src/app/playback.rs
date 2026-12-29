@@ -12,16 +12,98 @@ impl App {
         t.plays_here().then(|| (t.path.clone(), t.cue.as_ref().map(|c| (c.start_time(), c.end_time()))))
     }
 
+    /// Play `queue` from `start`. Shuffling, the song at `start` plays first and the rest
+    /// follow in an order of chance; the queue's own order is kept to go back to.
     pub fn play(&mut self, queue: Vec<usize>, start: usize) {
+        self.unshuffled = None;
+        if self.saved.shuffle && queue.len() > 1 {
+            let start = start.min(queue.len() - 1);
+            let mut rest: Vec<usize> = queue.iter().enumerate().filter(|&(i, _)| i != start).map(|(_, &t)| t).collect();
+            shuffle(&mut rest);
+            let order = std::iter::once(queue[start]).chain(rest).collect();
+            self.unshuffled = Some(queue);
+            return self.load_queue(order, 0);
+        }
+        self.load_queue(queue, start);
+    }
+
+    /// The queue as it stands again from `qpos`, after it ended (its order as it is).
+    pub fn play_again(&mut self) {
+        self.load_queue(self.queue.clone(), self.qpos);
+    }
+
+    fn load_queue(&mut self, queue: Vec<usize>, start: usize) {
         let items = queue.iter().map(|&i| self.queue_item(i)).collect();
         self.queue = queue;
         self.qpos = start;
         self.audio.play_queue(items, start);
         self.show_current();
+        self.tell_queue();
+    }
+
+    /// The queue's songs to the system's Now Playing, which shows whichever of them plays.
+    pub(super) fn tell_queue(&self) {
+        let Some(np) = &self.now_playing else { return };
+        let song = |&i: &usize| {
+            let t = &self.tracks[i];
+            crate::nowplaying::Song { title: t.display_title(), artist: t.artist.clone(), album: t.album.clone(), duration: t.duration, path: t.path.clone(), cover: t.cover.clone() }
+        };
+        np.set_queue(self.queue.iter().map(song).collect());
+    }
+
+    /// Shuffle the queue, or put it back in its own order. What's playing goes on: shuffling,
+    /// it comes first and every other song after it by chance (those played before too, as the
+    /// queue repeats); back in order, it's where it was, and songs added meanwhile stay after the
+    /// song they followed.
+    pub fn set_shuffle(&mut self, on: bool) {
+        self.saved.shuffle = on;
+        if !on {
+            if let Some(own) = self.unshuffled.take() {
+                let e = in_order(&own, &self.queue_entries());
+                self.edit_queue(e);
+            }
+            return;
+        }
+        if self.unshuffled.is_some() || self.queue.len() < 2 {
+            return;
+        }
+        self.unshuffled = Some(self.queue.clone());
+        let mut rest: Vec<(usize, Option<usize>)> = self.queue_entries().into_iter().filter(|&(_, p)| p != Some(self.qpos)).collect();
+        shuffle(&mut rest);
+        let e = std::iter::once((self.queue[self.qpos], Some(self.qpos))).chain(rest).collect();
+        self.edit_queue(e);
+    }
+
+    /// What happens when a song ends: the next, round again after the last, or the same.
+    pub fn set_repeat(&mut self, r: audio::Repeat) {
+        self.saved.repeat = r;
+        self.audio.repeat(r);
+    }
+
+    /// The queue's songs found again in a new library (`now`: song id to its place), the
+    /// order to go back to with them; none, if one of its songs is gone.
+    pub(super) fn follow_unshuffled(&mut self, now: &HashMap<PathBuf, usize>, before: &[Track]) {
+        self.unshuffled = self.unshuffled.take().and_then(|own| own.iter().map(|&i| now.get(&before[i].id()).copied()).collect());
     }
 
     pub fn current(&self) -> Option<usize> {
         self.queue.get(self.qpos).copied()
+    }
+
+    /// Play through this output (an id from `audio::outputs`, named as listed), or the system's
+    /// default; what's playing moves to it from where it is.
+    pub fn choose_output(&mut self, output: Option<(String, String)>) {
+        let (id, name) = output.unzip();
+        self.saved.output_name = name.unwrap_or_default();
+        self.saved.output = id.clone();
+        self.audio.output(id);
+        self.rates = None;
+    }
+
+    /// Play at this sample rate (Settings); what's playing carries on at it.
+    pub fn choose_rate(&mut self, r: audio::Rate) {
+        self.saved.rate = r;
+        self.audio.rate(r);
     }
 
     /// Catch up with the audio thread: the song it's on, and songs it stepped over.
@@ -31,7 +113,17 @@ impl App {
             let why = why.map(|w| format!(" (last: {w})")).unwrap_or_default();
             self.notice(format!("skipped {} Pausetape can't play{why}", plural_files(skipped)));
         }
-        if let Some(i) = self.audio.status().index
+        let status = self.audio.status();
+        if status.stand_in != self.stand_in {
+            self.stand_in = status.stand_in;
+            let name = &self.saved.output_name;
+            if status.stand_in {
+                self.notice(format!("{name} isn't connected: playing through the system's output until it's back"));
+            } else if self.saved.output.is_some() {
+                self.notice(format!("playing through {name} again"));
+            }
+        }
+        if let Some(i) = status.index
             && i != self.qpos
             && i < self.queue.len()
         {
@@ -76,7 +168,7 @@ impl App {
         if let Some(db) = &mut self.db
             && let Err(e) = db.mark_damaged(path, &why)
         {
-            self.notices.push(format!("couldn't note the damage in the library database (it's found again when played): {e:#}"));
+            self.notice(format!("couldn't note the damage in the library database (it's found again when played): {e:#}"));
         }
         self.refresh_on_card();
         self.notice(format!("“{name}” is damaged: {why}. It's under Review › Damaged files"));
@@ -105,6 +197,7 @@ impl App {
         self.queue = entries.iter().map(|&(t, _)| t).collect();
         self.qpos = moved.get(self.qpos).copied().flatten().unwrap_or(0);
         self.audio.edit_queue(items, moved);
+        self.tell_queue();
     }
 
     /// The queue as it is, each song with its own position: the start of an edit.
@@ -206,23 +299,60 @@ impl App {
         });
     }
 
+    /// The next song; after the last, the first (repeating all) or silence. The playback thread
+    /// decides, as it does for the system's media keys, so both move the same way.
     pub fn next(&mut self) {
-        if self.qpos + 1 < self.queue.len() {
-            self.audio.jump(self.qpos + 1);
-        } else {
-            self.audio.stop();
-        }
+        self.audio.next();
     }
 
+    /// Like most players: the song before (stepping over songs that can't play here; from the
+    /// first, the last when repeating all), or this one from its start past its first seconds.
     pub fn prev(&mut self) {
-        // Like most players: restart the track unless we're near its start. Going back steps
-        // over songs that can't play here, as going forward does.
-        let before = (0..self.qpos).rev().find(|&q| self.tracks[self.queue[q]].plays_here());
-        match before {
-            Some(q) if self.audio.status().pos.as_secs() <= 3 => self.audio.jump(q),
-            _ => self.audio.seek(std::time::Duration::ZERO),
-        }
+        self.audio.previous();
     }
+}
+
+/// Shuffle `v` in place (Fisher–Yates), seeded afresh each time from the system's randomness.
+fn shuffle<T>(v: &mut [T]) {
+    use std::hash::{BuildHasher, Hasher};
+    let mut h = std::collections::hash_map::RandomState::new().build_hasher();
+    h.write_u128(std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0));
+    let mut x = h.finish() | 1;
+    for i in (1..v.len()).rev() {
+        // xorshift64
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        v.swap(i, (x % (i as u64 + 1)) as usize);
+    }
+}
+
+/// A shuffled queue's `entries` (song, place) back in the order of `own`, the queue before it
+/// was shuffled. A song added since (not in `own`, or more times than there) stays after the
+/// song it followed, at the start if none did; one added after all of the queue's own songs
+/// (at the end of the queue) stays at the end.
+fn in_order(own: &[usize], entries: &[(usize, Option<usize>)]) -> Vec<(usize, Option<usize>)> {
+    let mut places: HashMap<usize, std::collections::VecDeque<usize>> = HashMap::new();
+    for (i, &t) in own.iter().enumerate() {
+        places.entry(t).or_default().push_back(i);
+    }
+    let found: Vec<Option<usize>> = entries.iter().map(|e| places.get_mut(&e.0).and_then(|q| q.pop_front())).collect();
+    let last_own = found.iter().rposition(Option::is_some);
+    // Each entry's rank: (place in `own` of the song it is or follows, how many added songs
+    // after that one).
+    let (mut after, mut added) = (-1i64, 0);
+    let mut ranks = Vec::with_capacity(entries.len());
+    for (i, f) in found.iter().enumerate() {
+        match f {
+            Some(p) => (after, added) = (*p as i64, 0),
+            None if last_own.is_none_or(|l| i > l) => (after, added) = (i64::MAX, added + 1),
+            None => added += 1,
+        }
+        ranks.push((after, added));
+    }
+    let mut order: Vec<usize> = (0..entries.len()).collect();
+    order.sort_by_key(|&i| ranks[i]);
+    order.into_iter().map(|i| entries[i]).collect()
 }
 
 /// Where each entry of a queue `len` long went in `entries` (each with the position it had,
@@ -247,7 +377,34 @@ fn moved_to(len: usize, entries: &[(usize, Option<usize>)]) -> Vec<Option<usize>
 
 #[cfg(test)]
 mod tests {
-    use super::moved_to;
+    use super::{in_order, moved_to, shuffle};
+
+    #[test]
+    fn shuffling_keeps_every_song() {
+        let mut v: Vec<usize> = (0..50).collect();
+        shuffle(&mut v);
+        assert_ne!(v, (0..50).collect::<Vec<_>>(), "an order of chance (1 in 50! to fail)");
+        v.sort();
+        assert_eq!(v, (0..50).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn unshuffling_puts_songs_back_and_added_ones_after_the_song_they_followed() {
+        // Own order a b c d (10..13), shuffled to c a d b; then x added after c ("play next")
+        // and y at the end.
+        let own = [10, 11, 12, 13];
+        let e = [(12, Some(0)), (20, None), (10, Some(1)), (13, Some(2)), (11, Some(3)), (21, None)];
+        let back: Vec<usize> = in_order(&own, &e).iter().map(|&(t, _)| t).collect();
+        assert_eq!(back, [10, 11, 12, 20, 13, 21]);
+        // A song taken out meanwhile is simply missing; one there twice keeps both places.
+        let own = [10, 11, 10, 12];
+        let e = [(10, Some(0)), (12, Some(1)), (10, Some(2))];
+        let back: Vec<usize> = in_order(&own, &e).iter().map(|&(t, _)| t).collect();
+        assert_eq!(back, [10, 10, 12]);
+        // An added song before any of the queue's own stays first.
+        let back: Vec<usize> = in_order(&[10, 11], &[(20, None), (11, Some(0)), (10, Some(1))]).iter().map(|&(t, _)| t).collect();
+        assert_eq!(back, [20, 10, 11]);
+    }
 
     #[test]
     fn songs_inserted_after_the_one_playing_move_the_rest_along() {

@@ -222,8 +222,8 @@ fn header(app: &mut App, ui: &mut Ui) {
 }
 
 /// One line at the foot of the window. On the left, the library in figures and what's selected;
-/// on the right, work under way (how far, time left, Stop), and the latest notice, with *Undo*
-/// when it offers one.
+/// on the right, the list of messages, work under way (how far, time left, Stop), and the latest
+/// notice, with *Undo* when it offers one.
 fn status_bar(app: &mut App, ui: &mut Ui) {
     let ink = ink(ui);
     ui.set_height(CONTROL + S1);
@@ -240,6 +240,9 @@ fn status_bar(app: &mut App, ui: &mut Ui) {
         // Work under way at the right end; the latest notice in what's left beside it, so a
         // notice made while work runs is still seen.
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+            if !app.history.is_empty() {
+                messages(app, ui);
+            }
             if app.busy.is_some() {
                 job(app, ui);
             }
@@ -280,6 +283,54 @@ fn job(app: &mut App, ui: &mut Ui) {
     ui.label(RichText::new(facts).size(font::UI).color(ink.muted));
     ui.label(RichText::new(&b.label).size(font::UI).color(ink.text));
     cassette::spinner(ui, ICON);
+}
+
+/// Every message of this session, latest first, each with how long ago it came: a notice
+/// replaced or closed before it was read can be read here.
+fn messages(app: &mut App, ui: &mut Ui) {
+    let ink = ink(ui);
+    let n = app.history.len();
+    let resp = widgets::icon_button(ui, Icon::Recent, &format!("Messages: {} this session", n));
+    let popup = egui::Popup::from_toggle_button_response(&resp)
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside)
+        .align(egui::RectAlign::TOP_END)
+        .gap(S1)
+        .width(520.0)
+        .frame(theme::dialog_frame(ui).inner_margin(egui::Margin::same(S2 as i8)));
+    // The screenshot demo shows it open (PAUSETAPE_SHOT_MESSAGES=1).
+    #[cfg(debug_assertions)]
+    let popup = if std::env::var_os("PAUSETAPE_SHOT").is_some() && std::env::var_os("PAUSETAPE_SHOT_MESSAGES").is_some() { popup.open(true) } else { popup };
+    popup.show(|ui| {
+        let mut clear = false;
+        row(ui, |ui| {
+            widgets::caps(ui, "messages");
+            widgets::muted(ui, "this session, latest first");
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                clear = widgets::icon_link(ui, Icon::Close, "Clear").clicked();
+            });
+        });
+        ui.add_space(S1);
+        // When each came, in a column of its own; the words wrap beside it.
+        let when_w = widgets::text_width(ui, "59 min ago", font::UI) + S2;
+        egui::ScrollArea::vertical().max_height(360.0).auto_shrink([false, true]).show(ui, |ui| {
+            for (t, words) in app.history.iter().rev() {
+                ui.horizontal_top(|ui| {
+                    ui.allocate_ui_with_layout(egui::vec2(when_w, 0.0), egui::Layout::left_to_right(egui::Align::Min), |ui| {
+                        ui.set_width(when_w);
+                        ui.label(RichText::new(text::ago(*t)).size(font::UI).color(ink.muted));
+                    });
+                    ui.add(egui::Label::new(RichText::new(words).size(font::UI).color(ink.text)).wrap());
+                });
+                ui.add_space(S1 / 2.0);
+            }
+        });
+        if clear {
+            app.history.clear();
+            app.notices.clear();
+            app.undo_notice = None;
+            ui.close();
+        }
+    });
 }
 
 /// The latest message from the app, until the next one or until closed: on one line, shortened

@@ -1406,3 +1406,239 @@ twenty times, landing between songs and in the middle of one.
   only through `webbrowser` (eframe's way of opening links), and Pausetape never asks a URL from
   outside for its origin, so nothing could reach it; the update is so the check passes and no
   release carries the old version. `form_urlencoded` 1.2.3 comes with it.
+
+## 0.3.0 (2026-12-29)
+
+### 117. › shows as ›, not as ﬄ (2026-11-29)
+- In ET Book as published, the glyphs for the single guillemets › and ‹ are drawn as the
+  ligatures ﬄ and ﬃ, so the folder browser's path read "Computer ﬄ Users ﬄ Shared", and every
+  hint that names a place ("Settings › Music folder", "Review › Suggested tags", "right-click ›
+  Send to the card") had an ﬄ in it. Both bundled faces now have a single guillemet drawn from
+  one chevron of » and «, by `scripts/fix-et-book-guillemets.py` (fontTools; running it again
+  changes nothing). Checked on the folder browser, in both faces at 64 px, and that no other
+  glyph changed.
+
+### 118. Screenshots of real albums, for posts (2026-11-29)
+- `scripts/showcase-shots.py` takes the demo's shots of albums copied to `/Users/Shared/Music`,
+  as PNG, for posts and announcements; the website's stay made-up. The demo can now choose
+  which song plays (`PAUSETAPE_SHOT_TRACK`) and leave out the album's MusicBrainz lookup
+  (`PAUSETAPE_SHOT_NO_LOOKUP`), so the lyrics fill the details panel; and the albums selected
+  for the album-table shot no longer stay selected in the card's view that follows.
+
+### 119. Clearing the search keeps your place (2026-11-30)
+- Clearing the search (the ✕, Esc, deleting the words, a quick filter or a saved search) used to
+  leave the library wherever its scroll happened to be, often far from what was just found. It
+  now goes back to the song or album last clicked while searching (a click, a double click, a
+  right-click, its commands, or the arrow keys), in the middle of the page with its artist open,
+  so the rest of the album is there to see; with nothing clicked, to the first result that was
+  in view, at the top. The album table does the same with its rows.
+- Checked in the screenshot demo: a search for one artist, its playing song taken as clicked,
+  the search cleared; the song came back in the middle of the page, its artist open (at the end
+  of the list, as far down as the list goes).
+
+### 120. Favourites (2026-11-30)
+- A heart beside every song in the library (shown on hover, filled once it's a favourite), beside
+  the title in the player, a command in every right-click menu, and ⌘L (Ctrl+L) for the songs
+  selected, or the song playing when none is: the songs go into Favorites, or out of it if
+  they're all there already. Undo takes it back, as with any playlist.
+- Favorites is a playlist like the others, first in the sidebar under a heart: it plays,
+  reorders and goes on a card the same way (ticked in the card's Setup). It's always there and
+  keeps its name, so card setups and the card's folder keep finding it; a playlist already
+  called Favorites becomes it. Each song is in it once.
+- The heart is drawn, like the other icons: two lobes and straight sides, so its outline has no
+  sharp tips. The screenshot demo marks two songs of the album playing.
+
+### 121. Recently added (2026-12-01)
+- The library remembers when each file came into it, and the album table has an *Added*
+  column ("today", "4 days ago", "3 months ago"; an album counts from its latest file). In the
+  sidebar, *Recently added* opens the table latest first, with how many albums came in the last
+  30 days.
+- The dates are kept in the library database apart from the cached tags, so a change of
+  database layout or *Forget stored tags* (Settings) doesn't lose them. A library already there
+  is dated once by its files' own dates (when each was made), so it doesn't all read as added
+  today; this happens when it's next opened, without reading the files. After that, a file
+  found new is dated when it was made if that's since the folder was last read (downloaded or
+  copied in since), else when it was found (a copy that kept an older date, as Finder's do). A
+  file moved to another folder (one gone with the same size and modification time) keeps its
+  date.
+- Tested on a real folder: dated at the first scan, kept through a cleared cache and a move, and
+  when the library opens without a scan. Checked in the screenshot demo, its dates varied by
+  hand in its own database.
+
+### 122. Choose the sound output (2026-12-25)
+- A speaker beside the volume, in the full player and the compact one, opens a menu of sound
+  outputs: *Like the system* (as before: wherever the system plays, following it as it changes)
+  or any output there is, by name: a USB DAC, headphones, a monitor's speakers. The outputs are
+  listed as the menu opens, so one plugged in since is there. The choice is kept between
+  sessions (by the id the system gives the device, not its name).
+- Choosing another output moves what's playing to it, from where it was, paused if it was.
+- When the output chosen isn't there (unplugged, switched off), the system's output stands in,
+  with a notice; the speaker turns the warning colour and the menu shows the one chosen as not
+  connected. Every 2 s the app looks for it, and moves back to it when it's there and opens,
+  with another notice.
+- Tested on macOS with a monitor, a USB DAC and the built-in speakers: each switch carried on
+  from where the song was, and an output that isn't there left the default playing
+  (`switching_output_carries_on`, ignored: it plays sound). Windows and Linux are untested.
+
+### 123. Songs on the card, not only albums (2026-12-25)
+- The card mark at the left of each song in the library is a button now: a click sends the song
+  to the card, or takes it off (a faint ring shows where while the row is pointed at). The same
+  in a song's right-click menu, and ⌘D sends or takes off the songs selected (before, their
+  whole albums).
+- A song chosen alone goes in its album's folder, numbered as it is (`Artist/1997 - Album/
+  03 - Title.flac`), so the player browses it as before; a song left out of an album leaves a
+  gap in its numbers. An album with all its songs chosen one by one becomes an album chosen, and
+  one with none left isn't chosen any more, so a setup saves no more than it needs.
+- An album in part says how many of its songs go ("4 of 6 songs on the card", and in the album
+  table "4 of 6 songs"); it offers *Send all to the card* beside *Take off the card*, and in the
+  card's list its tick is half filled. Sizes count only the songs that go.
+- An album stored as one file with a CUE sheet still goes whole: a song of it sends or takes
+  off the whole album, and says so on hover. Cutting the file again for every change of songs
+  would be slow and fragile.
+- Songs chosen or left out follow their files when the organiser moves them, as playlists do.
+  Sending or taking off a whole album or artist forgets its songs' own choices.
+- Tests: the rules (`songs_go_with_their_album_or_on_their_own`) and a write to a test card,
+  where a song taken off is removed at the next Sync and a song alone lands in its album's folder
+  (`songs_taken_off_leave_the_card_and_songs_alone_go_in_their_album`). Checked in the
+  screenshot demo (`PAUSETAPE_SHOT_SONGS=<album>`), not yet on the Echo Mini.
+
+### 124. `serde_json` 1.0.157, for RUSTSEC-2026-0649, -0650 and -0659 (2026-12-25)
+- Three advisories in `serde_json` 1.0.154. The one that matters here: a reply built to nest
+  through `RawValue` got past the nesting limit and could overflow the stack while being read as
+  a `Value`, which is how the replies of MusicBrainz and LRCLIB are read, so a server answering
+  in bad faith could have ended the program. The other two (a `RawValue` taken from a map
+  without checking it, and a bad error message for a map with `bool` keys) Pausetape doesn't
+  reach.
+- `serde`, `serde_core`, `serde_derive` (1.0.230), `owned_ttf_parser` (0.25.3) and
+  `pin-project-lite` (0.2.19) had been yanked, which fails the dependency check too; `cookie`
+  0.18.4 for RUSTSEC-2026-0594, though no build of Pausetape compiles it. Only `Cargo.lock`
+  changes; `cargo deny` and `cargo audit` pass.
+
+### 125. Shuffle and repeat (2026-12-25)
+- Beside the transport, in the full player and the compact one: **shuffle** at the left of
+  *Previous*, **repeat** at the right of *Next*. Each is in the accent with a dot beneath while
+  on, and both are kept between sessions. S and R do the same from the keyboard (listed in
+  Settings › Keyboard).
+- Shuffle puts the song playing first and every other song of the queue after it, in an order
+  of chance (those played before too, for when the queue repeats); playing an album or a
+  playlist while it's on starts from the song chosen and shuffles the rest. The queue shows the
+  order it plays in. Turning it off puts the queue back in its own order with the song playing
+  where it was; a song added meanwhile stays after the song it followed (*Play next*), or at the
+  end (*Add to the queue*). What's playing goes on through both.
+- Repeat goes from off to the whole queue (after the last song, the first again; *Next* on the
+  last and *Previous* on the first go round too) to the song playing (it starts again when it
+  ends; *Next* and *Previous* still move on), then off. The playback thread does it, so it goes
+  on while the window isn't drawn.
+- Tests: the order of tries round the queue (`repeating_all_goes_round_once`), a shuffle keeping
+  every song, the way back to the queue's own order
+  (`unshuffling_puts_songs_back_and_added_ones_after_the_song_they_followed`), and, with sound,
+  two parts of a song played round and one played again, and *Next* on the last and *Previous*
+  on the first going round only while repeating all (`repeating_all_and_one`, ignored).
+  Checked in the screenshot demo (`PAUSETAPE_SHOT_SHUFFLE=1`, `PAUSETAPE_SHOT_REPEAT=all|one`),
+  in both players and both themes.
+
+### 126. Media keys and Now Playing (2026-12-25)
+- The keyboard's media keys and headphones' buttons play, pause, go to the next song or the one
+  before, and seek; so do the system's own controls: Now Playing in the Control Centre and the
+  menu bar on macOS, the media overlay on Windows (volume keys, the lock screen), the media
+  player of a Linux desktop (MPRIS). They show the song playing, with its artist, album,
+  length, where it is and its cover (the one waiting to be added to the songs, else the songs'
+  own, else the image beside them).
+- Both work while the window is minimised or hidden: the keys go straight to the playback
+  thread, and a thread of their own follows it to say what's on. *Next* and *Previous* in the
+  player now ask the playback thread too, so the buttons, N and P, and the keys move the same
+  way (*Previous* starts the song again past its first 3 seconds, else goes to the one before,
+  stepping over songs that can't play). Play from the keys after the queue ended starts the
+  song it was on again, as the play button does.
+- Through `souvlaki` 0.9.3 (MIT); on Linux through zbus, already in the app for accessibility,
+  rather than libdbus. The screenshot demo leaves the system's media keys alone.
+- Tests: telling a seek from playing on, cover URLs for each system, and, with sound on macOS,
+  the keys' events moving the playback thread (*Next*, *Play*/*Pause*, a seek, *Previous* both
+  ways) and the system's Now Playing showing each song with its cover
+  (`media_keys_move_playback_and_the_system_hears_of_it`, ignored). Checked that the controls
+  can live on their own thread on macOS and Windows (a type check of souvlaki for Windows) and
+  Linux (its code). Windows and Linux are untested.
+
+### 127. Earlier messages (2026-12-25)
+- The status bar showed only the latest message, so one replaced by the next (a scan's notice
+  after a Sync's, a sound output coming and going) or closed was gone. A clock at the right end
+  of the status bar now lists every message of the session, latest first, each with how long
+  ago it came ("just now", "25 min ago", "1 h ago"), the long ones whole; *Clear* empties it.
+  It keeps the last 100, and starts empty with each session.
+- Messages that went straight to the status bar (couldn't save corrections to the library
+  database, couldn't note a damaged file) go through the same way as the rest, so they're in the
+  list too.
+- Checked in the screenshot demo (`PAUSETAPE_SHOT_MESSAGES=1`: a session's messages, the list
+  open), in both themes.
+
+### 128. The sample rate (2026-12-25)
+- Settings › Playing and converting › *Sample rate*: like the output (as before: the rate set
+  for it in the system), each song's own, or one of 44.1, 48, 88.2, 96, 176.4 and 192 kHz,
+  those the output takes. Kept between sessions; changing it carries on with what's playing,
+  from where it is.
+- With each song's own, the output is opened afresh at the rate of each song as it begins, so
+  nothing is converted on the way (a short pause where the rate changes from one song to the
+  next). A rate the output won't take leaves it at one it will, and isn't asked for again for
+  that song.
+- Below the choice, what the output plays at and whether the song playing is converted ("the
+  output plays at 48 kHz; this song is at 44.1 kHz, converted on the way"), and a warning when
+  the output won't play at the rate asked for. The rate is set on the output itself (macOS sets
+  the device's rate, as Audio MIDI Setup does), so other apps play at it too while it's set.
+- At rates other than the output's own, about 50 ms of sound is held ahead, as at its own; an
+  output that won't take a buffer that size is asked with its own before settling for another
+  rate (at 96 kHz, the Mac mini's speakers took 96 only that way).
+- Tests: the rate asked for each choice (`the_rate_asked_for_follows_the_choice`), and, with
+  sound, the output following a 44.1 and a 96 kHz song and then staying at 48 kHz with the same
+  song playing on (`rates_follow_songs_or_stay_as_chosen`, ignored; through the system's output
+  or else the first that takes both rates, as a display may not; it puts the output's rate back
+  as it found it). Through a display that takes only 44.1 and 48 kHz, a 96 kHz song stays at a
+  rate it takes. Checked in the screenshot demo (`PAUSETAPE_SHOT_SETTINGS_AT=<points>`
+  scrolls Settings). Windows and Linux are untested: in Windows' shared mode the system may
+  convert to its own rate whatever is chosen.
+
+### 129. RUSTSEC-2026-0724 (`zbus`) let through, for now (2026-12-27)
+- `zbus` before 6.9 stops reading from D-Bus when a message's header has a field it doesn't
+  know, so another program of the same user could cut Pausetape off from the session bus: screen
+  readers and the media keys would stop until it's restarted. Only Linux builds have `zbus`,
+  through egui's accessibility (`accesskit_unix`) and the media keys (`souvlaki`), and both ask
+  for `zbus` 5, even in their latest versions; it came in with egui's accessibility before 0.3.0.
+- Nothing can be updated yet, so `deny.toml` lets this advisory through, with why, until both
+  move to `zbus` 6.9 or later. `cargo deny` passes again, here and in the Monday check once 0.3.0
+  is on `main`.
+
+### 130. Screenshots without MusicBrainz (2026-12-28)
+- Taking the site's screenshots again for 0.3.0 failed for a whole day: MusicBrainz answered
+  only "busy" (503), and the shots that show its suggestions came out with the error instead.
+- Debug builds now take `PAUSETAPE_MB_RECORDED=<dir>`: each MusicBrainz request is answered from
+  a JSON file there when there is one, and a reply that had to be fetched is kept there.
+  `scripts/site-shots.py` points it at `scripts/site-shots-musicbrainz/`, where the demo's
+  replies are kept in the repository, so the shots come out the same whether or not
+  MusicBrainz is answering. Release builds always ask MusicBrainz.
+
+### 131. The Linux build, again (2026-12-28)
+- The Linux build had failed since `cargo update` for RUSTSEC-2026-0649 (124): `owned_ttf_parser`
+  0.25.3 made a field private that `ab_glyph` 0.2.32 read, in the window decorations Wayland
+  draws itself (`sctk-adwaita`), so only Linux compiled them. `ab_glyph` 0.2.33 asks for 0.25.3
+  and reads it the new way. macOS and Windows were never affected.
+
+### 132. The sample rate, as Windows plays it (2026-12-29)
+- Windows plays each output at the rate set for it in Sound settings (the output's Properties ›
+  Advanced) and converts what it's sent to that rate. So a rate chosen in Settings, or each
+  song's own, never reached the output, yet Settings said it did: "the output plays at 192 kHz,
+  the song's own rate" through a USB DAC set to 96 kHz, whose highest rate is 96.
+- Settings now says the rate Windows plays at, and that the song is converted to it ("the
+  output plays at 96 kHz; this song is at 192 kHz, converted on the way"). With any choice but
+  *like the output*, a note says Windows plays the output at its own rate, and where to change
+  it. The choices stay. On Windows the help text no longer says a rate chosen is set on the
+  output itself.
+- macOS and Linux are unchanged: the rate is read where it's opened, as before.
+- Found testing 0.3.0 on Windows 11: the device's rate, read from the registry, stayed at
+  48 kHz, then at 96 kHz once set so in Sound settings, while the app asked for 44.1, 96 and
+  192 kHz. Test: what's said for each case (`the_rate_said_is_the_one_heard`).
+
+### 133. `zbus` 5.19.1, for RUSTSEC-2026-0724 (2026-12-29)
+- `zbus` 5.19.1 has the fix for the advisory let through in 129, so the zbus 5 that
+  `accesskit_unix` and `souvlaki` ask for can be used. `cargo update -p zbus` takes `zbus` and
+  `zbus_macros` from 5.19.0 to 5.19.1, and `deny.toml` no longer lets the advisory through:
+  `cargo deny check` passes without it.
+- Only Linux builds have `zbus`; macOS and Windows are unchanged.

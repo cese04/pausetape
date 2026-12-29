@@ -56,17 +56,32 @@ None of them shows a real library. `scripts/site-shots.py` makes everything they
    | `PAUSETAPE_SHOT_ARTIST`, `PAUSETAPE_SHOT_FILTER` | Who plays and is looked up; what the library shows |
    | `PAUSETAPE_SHOT_THEME=light\|dark`, `PAUSETAPE_SHOT_SIZE=1240x900` | Theme and window size |
    | `PAUSETAPE_SHOT_QUIET=1` | No notice above the page |
+   | `PAUSETAPE_MB_RECORDED=<dir>` | MusicBrainz's replies, kept: see below |
 
    The script runs the demo twice per theme (`RUNS`): the whole look with Radiohead for the
    top of the page, and Björk for the tour. It keeps the shots it names there, as WebP 1600
    px wide.
 
-To take them all again (macOS, about five minutes the first time, two after; it needs ffmpeg,
-Pillow and the internet, for MusicBrainz):
+To take them all again (macOS, about five minutes the first time, two after; it needs ffmpeg
+and Pillow):
 
 ```sh
 python3 scripts/site-shots.py
 ```
+
+What MusicBrainz says of the albums and artists comes from `scripts/site-shots-musicbrainz/`,
+one JSON file per request, so the shots don't depend on MusicBrainz answering that day (it
+sometimes answers only "busy" for hours) and come out the same each time. A request with no
+file there is sent to MusicBrainz and its reply kept, so adding an artist or album to the demo
+needs the internet once. To have MusicBrainz asked afresh, delete the folder's JSON files
+before running the script; the app only keeps replies like this in debug builds.
+
+For posts and announcements, `scripts/showcase-shots.py` takes the same shots of real albums
+(copied to `/Users/Shared/Music`), as PNG into `target/showcase-shots`; how to prepare the
+albums is at its top. It also uses `PAUSETAPE_SHOT_ALBUM=<text>` (which of the artist's albums),
+`PAUSETAPE_SHOT_TRACK=<n>` (its nth song plays; else the second), `PAUSETAPE_SHOT_LYRICS=1`
+(the details panel on the lyrics) and `PAUSETAPE_SHOT_NO_LOOKUP=1` (no MusicBrainz suggestions
+for the album, so the lyrics have room).
 
 The app's window opens and goes through its tabs by itself; leave it alone until it closes.
 

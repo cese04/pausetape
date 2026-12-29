@@ -547,22 +547,27 @@ impl Sizes {
                 let id = al.id(ck);
                 let under = |rules| -> u64 { al.tracks.iter().map(|&i| &app.tracks[i]).filter_map(|t| target(t, rules).ok().map(|to| card_size(t, to))).sum() };
                 let bytes = under(rules);
+                // What goes of it: all of it, or the songs chosen on their own (or less those left out).
+                let going: Vec<&Track> = al.tracks.iter().filter(|&&i| !al.is_repeat(i)).map(|&i| &app.tracks[i]).filter(|t| w.custom.song_on(ck, al, &a.albums, t)).collect();
+                let part = going.len() < al.tracks.len() - al.repeats.len();
+                let going_under = |rules| -> u64 { going.iter().filter_map(|t| target(t, rules).ok().map(|to| card_size(t, to))).sum() };
                 // Of several editions, only the one going on the card counts towards the artist.
                 if al.edition.is_none() || w.custom.on_card(ck, al, &a.albums) {
                     *s.artist.entry(ck.clone()).or_default() += bytes;
                 }
-                if w.custom.includes(ck, al, &a.albums) {
+                if !going.is_empty() {
+                    let bytes = if part { going_under(rules) } else { bytes };
                     s.selected += bytes;
-                    s.songs += al.tracks.iter().filter(|&&i| target(&app.tracks[i], rules).is_ok()).count();
+                    s.songs += going.iter().filter(|t| target(t, rules).is_ok()).count();
                     match s.largest.last_mut() {
                         Some((a, n, b)) if *a == ai => (*n, *b) = (*n + 1, *b + bytes),
                         _ => s.largest.push((ai, 1, bytes)),
                     }
                     if !rules.cd_quality && !rules.lossless_mp3 {
-                        s.cd_saving += bytes.saturating_sub(under(cd));
+                        s.cd_saving += bytes.saturating_sub(going_under(cd));
                     }
                     if !rules.lossless_mp3 {
-                        s.mp3_saving += bytes.saturating_sub(under(mp3));
+                        s.mp3_saving += bytes.saturating_sub(going_under(mp3));
                     }
                 }
                 s.album.insert(id, bytes);
@@ -1174,9 +1179,9 @@ fn selection(app: &mut App, ui: &mut Ui, sizes: &Sizes) {
         if app.card_changes_only && !status.iter().any(|(m, _)| changing(m)) {
             continue;
         }
-        // Ticked when everything goes, half when some does.
-        let chosen: Vec<bool> = artist.albums.iter().map(|al| w.custom.includes(ck, al, &artist.albums)).collect();
-        let (any, all) = (chosen.iter().any(|&c| c), chosen.iter().all(|&c| c));
+        // Ticked when everything goes, half when some does (some albums, or some songs).
+        let counts: Vec<(usize, usize)> = artist.albums.iter().map(|al| w.custom.songs_chosen(ck, al, &artist.albums, &app.tracks)).collect();
+        let (any, all) = (counts.iter().any(|&(n, _)| n > 0), counts.iter().all(|&(n, all)| n == all));
         let whole = w.custom.whole_artist(ck);
         let card_name = w.custom.artist_names.get(ck).cloned().unwrap_or_else(|| artist.name.clone());
         let open = app.card_changes_only || app.card_expanded.contains(ck);
@@ -1222,9 +1227,11 @@ fn selection(app: &mut App, ui: &mut Ui, sizes: &Sizes) {
                 let rel = song_path(&pattern, t, al, &card_name, title, positions[n], &w.options, t.ext.as_str());
                 rel.parent().map(|d| d.iter().map(|c| c.to_string_lossy()).collect::<Vec<_>>().join(" / ")).unwrap_or_default()
             });
-            let mut on = w.custom.includes(ck, al, &artist.albums);
-            let on_card = on;
             let bi = artist.albums.iter().position(|a| std::ptr::eq(a, *al)).unwrap_or_default();
+            // Ticked when every song goes, half when some do.
+            let (some, songs) = counts[bi];
+            let mut on = some == songs;
+            let on_card = some > 0;
             let (mark, said) = &status[bi];
             if app.card_changes_only && !changing(mark) {
                 continue;
@@ -1232,7 +1239,8 @@ fn selection(app: &mut App, ui: &mut Ui, sizes: &Sizes) {
             row(ui, |ui| {
                 ui.add_space(S3);
                 let hint = if al.edition.is_some() { "One edition of this album goes on the card; ticking this one replaces the other." } else { "" };
-                let r = ui.add(egui::Checkbox::without_text(&mut on));
+                let hint = if some > 0 && some < songs { "Some of its songs go on the card; ticking this sends the rest too." } else { hint };
+                let r = ui.add(egui::Checkbox::without_text(&mut on).indeterminate(some > 0 && some < songs));
                 if (if hint.is_empty() { r } else { r.on_hover_text(hint) }).changed() {
                     edits.push(Edit::Album(ai, bi, on));
                 }
@@ -1253,7 +1261,8 @@ fn selection(app: &mut App, ui: &mut Ui, sizes: &Sizes) {
                     }
                     ui.label(RichText::new(format!("{} · {}", text::shorten(&e.label, 30), e.format)).size(font::META).color(ink.muted)).on_hover_text(hover);
                 }
-                muted(ui, format!("{} · {}", plural(al.tracks.len(), "track"), text::bytes(sizes.album.get(id).copied().unwrap_or(0))));
+                let tracks = if some > 0 && some < songs { format!("{some} of {songs} tracks") } else { plural(al.tracks.len(), "track") };
+                muted(ui, format!("{tracks} · {}", text::bytes(sizes.album.get(id).copied().unwrap_or(0))));
                 // Songs the player can't read as they are: converted, copied anyway, or left out.
                 let device = w.options.device;
                 let fates: Vec<Result<Target, &str>> = al.tracks.iter().map(|&i| &app.tracks[i]).filter(|t| !device.plays(t) && t.cue.is_none()).map(|t| target(t, w.options.rules())).collect();
@@ -1320,7 +1329,7 @@ fn selection(app: &mut App, ui: &mut Ui, sizes: &Sizes) {
                 app.remember_chosen(if on { "ticking everything" } else { "unticking everything" });
                 let w = &mut app.saved.writes[app.saved.active_write];
                 for a in &app.index.artists {
-                    w.custom.set_artist(&app.index.clusters[a.cluster].key, &a.albums, on);
+                    w.custom.set_artist(&app.index.clusters[a.cluster].key, &a.albums, &app.tracks, on);
                 }
                 touched_layout = true;
             }

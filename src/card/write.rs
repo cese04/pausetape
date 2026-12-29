@@ -876,4 +876,40 @@ mod tests {
         assert_eq!(out.manifest.len(), 1);
         fs::remove_dir_all(root).unwrap();
     }
+
+    #[test]
+    fn songs_taken_off_leave_the_card_and_songs_alone_go_in_their_album() {
+        let root = std::env::temp_dir().join(format!("pausetape-test-songs-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let (src, card) = (root.join("src"), root.join("card"));
+        fs::create_dir_all(&card).unwrap();
+        for f in ["Muse/Absolution/01 - Intro.mp3", "Muse/Absolution/02 - Apocalypse Please.mp3", "Muse/Absolution/03 - Time Is Running Out.mp3", "Blur/Parklife/01 - Girls and Boys.mp3", "Blur/Parklife/02 - Tracy Jacks.mp3"] {
+            fs::create_dir_all(src.join(f).parent().unwrap()).unwrap();
+            fs::write(src.join(f), f.as_bytes()).unwrap();
+        }
+        let (tracks, _) = scan(&src, None, false, |_| {});
+        let index = build(&tracks, &ArtistPrefs::default());
+        let song = |name: &str| tracks.iter().position(|t| t.path.ends_with(name)).unwrap();
+        let (muse, blur) = (index.artists.iter().find(|a| a.name == "Muse").unwrap(), index.artists.iter().find(|a| a.name == "Blur").unwrap());
+        let (mk, bk) = (index.clusters[muse.cluster].key.clone(), index.clusters[blur.cluster].key.clone());
+        let mut w = WriteProfile { dest: Some(card.clone()), options: Options { write_tags: false, ..Default::default() }, ..Default::default() };
+        w.custom.chosen = Some(Default::default());
+        // Absolution less its intro; one song of Parklife on its own.
+        w.custom.set_album(&mk, &muse.albums[0], &tracks, true);
+        w.custom.set_songs(&mk, &muse.albums[0], &muse.albums, &tracks, &[song("01 - Intro.mp3")], false);
+        w.custom.set_songs(&bk, &blur.albums[0], &blur.albums, &tracks, &[song("02 - Tracy Jacks.mp3")], true);
+        let out = write(&w, &tracks, &w.plan(&tracks, &index), &[], &src, &card, &AtomicBool::new(false), |_| {});
+        assert!(out.errors.is_empty(), "{:?}", out.errors);
+        assert_eq!(out.copied, 3);
+        assert!(!card.join("Muse/Absolution/01 - Intro.mp3").exists() && card.join("Muse/Absolution/02 - Apocalypse Please.mp3").is_file());
+        assert!(card.join("Blur/Parklife/02 - Tracy Jacks.mp3").is_file() && !card.join("Blur/Parklife/01 - Girls and Boys.mp3").exists(), "in its album's folder, numbered as it is");
+        w.manifest = out.manifest;
+
+        // Another song taken off: only it goes at the next Sync.
+        w.custom.set_songs(&mk, &muse.albums[0], &muse.albums, &tracks, &[song("03 - Time Is Running Out.mp3")], false);
+        let out = write(&w, &tracks, &w.plan(&tracks, &index), &[], &src, &card, &AtomicBool::new(false), |_| {});
+        assert_eq!((out.copied, out.removed), (0, 1));
+        assert!(!card.join("Muse/Absolution/03 - Time Is Running Out.mp3").exists() && card.join("Muse/Absolution/02 - Apocalypse Please.mp3").is_file());
+        fs::remove_dir_all(root).unwrap();
+    }
 }

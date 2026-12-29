@@ -2,7 +2,7 @@
 //! `crate::ui`; this module owns the data, starts background work and folds its results back in.
 //!
 //! The `impl App` is split by topic: `music` (scanning, artists, MusicBrainz), `edit` (tags
-//! edited by hand), `covers` (finding covers), `browse` (search and the album table), `add` (adding music from a folder), `cards` (noticing cards plugged in), `writes` (card writes, reorganising, playlists), `undo` (taking back changes to playlists and to what goes on the card), `playback`, and `events`
+//! edited by hand), `covers` (finding covers), `browse` (search and the album table), `add` (adding music from a folder), `cards` (noticing cards plugged in), `writes` (card writes, reorganising, playlists), `undo` (taking back changes to playlists and to what goes on the card), `favorites` (the favourites playlist), `playback`, and `events`
 //! (the per-frame message pump).
 
 mod add;
@@ -11,6 +11,7 @@ mod cards;
 mod covers;
 mod edit;
 mod events;
+mod favorites;
 mod genres;
 mod lyrics;
 mod music;
@@ -30,7 +31,7 @@ use crossbeam_channel::{Receiver, Sender, unbounded};
 use serde::{Deserialize, Serialize};
 
 pub use add::Adding;
-pub use browse::{AlbumRow, SortBy};
+pub use browse::{AlbumRow, Place, SortBy};
 pub use covers::FoundCover;
 pub use edit::{Shared, TagEdit};
 pub use genres::GenreIndex;
@@ -57,6 +58,9 @@ pub enum ThemePref {
 /// The text sizes offered, smallest and largest (egui's zoom; Settings steps through them by tenths).
 pub const TEXT_SIZES: (f32, f32) = (0.8, 2.0);
 
+/// How many messages the status bar's list keeps.
+const HISTORY: usize = 100;
+
 /// Bump when settings saved before should change once, in `Saved::migrate`.
 const SETTINGS_VERSION: u32 = 1;
 
@@ -73,6 +77,16 @@ pub struct Saved {
     pub prefs: ArtistPrefs,
     pub playlists: Vec<Playlist>,
     pub volume: f32,
+    /// The sound output to play through (its id, as the system gives it), and its name to show
+    /// while it isn't there; `None` follows the system's default.
+    pub output: Option<String>,
+    pub output_name: String,
+    /// The queue plays in an order of chance (`App::set_shuffle`).
+    pub shuffle: bool,
+    /// What happens when a song ends.
+    pub repeat: audio::Repeat,
+    /// The sample rate the output plays at.
+    pub rate: audio::Rate,
     pub theme: ThemePref,
     pub accent: crate::ui::theme::Accent,
     /// The library shows a table of albums rather than the list by artist.
@@ -119,6 +133,11 @@ impl Default for Saved {
             prefs: ArtistPrefs::default(),
             playlists: Vec::new(),
             volume: 0.8,
+            output: None,
+            output_name: String::new(),
+            shuffle: false,
+            repeat: audio::Repeat::Off,
+            rate: audio::Rate::Output,
             theme: ThemePref::System,
             accent: Default::default(),
             album_table: true,
@@ -353,6 +372,9 @@ pub struct App {
     pub test_card: Option<Vec<(card::Sample, Result<(), String>)>>,
     pub busy: Option<Busy>,
     pub notices: Vec<String>,
+    /// Every notice of this session, latest last (when, in seconds since 1970, and what), for
+    /// the status bar's list of messages; at most `HISTORY`.
+    pub history: Vec<(u64, String)>,
     /// Changes to playlists and to what goes on the card, latest last, for ⌘Z.
     pub undo_stack: Vec<Undo>,
     /// The notice about the latest of them, which offers "undo" while it's showing.
@@ -373,6 +395,13 @@ pub struct App {
     pub album_scroll_to: Option<usize>,
     /// The album table rows drawn last frame, to tell whether one is in view.
     pub album_rows_shown: std::ops::Range<usize>,
+    /// The search as it was at the last frame, to see it cleared (`follow_search`).
+    pub search_was: String,
+    /// While searching: the song or album last clicked, and the first result in view.
+    pub search_clicked: Option<browse::Place>,
+    pub search_in_view: Option<browse::Place>,
+    /// A search was just cleared: where the library goes back to, once.
+    pub return_to: Option<browse::ReturnTo>,
     tx: Sender<Msg>,
     rx: Receiver<Msg>,
     mb: Option<(String, musicbrainz::Client)>,
@@ -437,12 +466,22 @@ pub struct App {
     /// Inline rename on the card tab: ("artist"/"album", key, text).
     pub card_renaming: Option<(bool, String, String)>,
     pub audio: Audio,
+    /// The sound outputs listed while the player's menu of them is open (asked for as it opens).
+    pub outputs: Option<Vec<(String, String)>>,
+    /// The rates the output takes, as last asked (Settings); `None` to ask again.
+    pub rates: Option<Vec<u32>>,
+    /// The system's default output was standing in for the one chosen, at the last look.
+    stand_in: bool,
     /// Counts library rebuilds, so work derived from the library knows when to redo itself.
     pub library_generation: u64,
     /// When the music folder was last read through (seconds since 1970).
     pub library_read: Option<u64>,
     pub queue: Vec<usize>,
     pub qpos: usize,
+    /// While shuffling, the queue in its own order, to go back to (`set_shuffle`).
+    unshuffled: Option<Vec<usize>>,
+    /// The system's media keys and Now Playing; `None` where the system has none to give.
+    now_playing: Option<crate::nowplaying::NowPlaying>,
     /// Waveform of the playing track, by track id.
     pub envelope: Option<(PathBuf, Vec<f32>)>,
     /// Cover of the playing track; `None` inside once looked up and none was found.
@@ -481,10 +520,15 @@ impl App {
         crate::ui::theme::install(&cc.egui_ctx);
         let mut saved: Saved = cc.storage.and_then(|s| eframe::get_value(s, eframe::APP_KEY)).unwrap_or_default();
         saved.migrate();
+        saved.keep_favorites();
         let ctx = cc.egui_ctx.clone();
         let wake = ctx.clone();
-        let audio = Audio::spawn(move || wake.request_repaint());
+        let audio = Audio::spawn(saved.output.clone(), saved.rate, move || wake.request_repaint());
+        audio.repeat(saved.repeat);
         audio.volume(saved.volume);
+        // Not in the screenshot demo, which mustn't take the system's media keys from a player.
+        let demo = cfg!(debug_assertions) && std::env::var_os("PAUSETAPE_SHOT").is_some();
+        let now_playing = if demo { None } else { crate::nowplaying::NowPlaying::start(cc, audio.remote(), ctx.clone()) };
         let (tx, rx) = unbounded();
         let (watcher, asks) = unbounded();
         {
@@ -535,6 +579,7 @@ impl App {
             test_card: None,
             busy: None,
             notices: Vec::new(),
+            history: Vec::new(),
             undo_stack: Vec::new(),
             undo_notice: None,
             eject_notice: None,
@@ -545,6 +590,10 @@ impl App {
             scroll_to_song: None,
             album_scroll_to: None,
             album_rows_shown: 0..0,
+            search_was: String::new(),
+            search_clicked: None,
+            search_in_view: None,
+            return_to: None,
             tx,
             rx,
             mb: None,
@@ -568,6 +617,9 @@ impl App {
             picker: None,
             jump_to: None,
             volumes: Vec::new(),
+            outputs: None,
+            stand_in: false,
+            rates: None,
             mounted: None,
             last_watch: None,
             watcher,
@@ -585,6 +637,8 @@ impl App {
             library_generation: 0,
             library_read: None,
             queue: Vec::new(),
+            unshuffled: None,
+            now_playing,
             qpos: 0,
             envelope: None,
             cover: None,
@@ -625,8 +679,15 @@ impl App {
         note
     }
 
+    /// A message for the status bar, which shows the latest; every one is kept in the list of
+    /// messages too, for this session.
     pub fn notice(&mut self, s: impl Into<String>) {
-        self.notices.push(s.into());
+        let s = s.into();
+        self.history.push((card::now(), s.clone()));
+        if self.history.len() > HISTORY {
+            self.history.remove(0);
+        }
+        self.notices.push(s);
         if self.notices.len() > 4 {
             self.notices.remove(0);
         }

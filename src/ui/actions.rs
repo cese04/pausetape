@@ -43,9 +43,13 @@ pub(super) enum Action {
     AlbumCursor(String, usize, bool),
     /// ⌘D: these albums onto the card, or off it if they're all there.
     ToggleCard(Vec<(usize, usize)>),
+    /// Songs to the card, or off it if they all go already (a CUE album's take all of it).
+    ToggleCardSongs(Vec<usize>),
     /// Songs to the end of a playlist (by position); into a new playlist.
     AddToPlaylist(usize, Vec<usize>),
     NewPlaylistWith(Vec<usize>),
+    /// The heart, ⌘L: these songs into Favorites, or out if they're all there.
+    ToggleFavorites(Vec<usize>),
     /// An artist's albums in the library by artist, opened (from the details panel).
     ShowArtist(usize),
     /// A genre's artists and albums (from the details panel).
@@ -136,7 +140,9 @@ pub(super) fn apply(app: &mut App, actions: Vec<Action>) {
                 app.album_scroll_to = Some(row);
             }
             Action::ToggleCard(albums) => app.toggle_on_card(albums),
+            Action::ToggleCardSongs(songs) => app.toggle_songs_on_card(songs),
             Action::AddToPlaylist(i, songs) => app.add_songs_to_playlist(i, &songs),
+            Action::ToggleFavorites(songs) => app.toggle_favorites(&songs),
             Action::ShowArtist(a) => {
                 let name = app.index.artists[a].name.clone();
                 app.expanded.insert(crate::library::names::artist_key(&name));

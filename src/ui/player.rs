@@ -10,7 +10,8 @@ use super::text;
 use super::theme::ink;
 use super::widgets::{Media, media_button, muted};
 use crate::app::App;
-use crate::audio::Status;
+use crate::audio::{Repeat, Status};
+use super::icons::Icon;
 use super::layout::{ROW, S1, S2, S3, S4, S5, S6, row, font, list_rows};
 
 /// Every transport button sits in a slot this tall, so different sizes share one centre line.
@@ -51,7 +52,9 @@ pub fn show(app: &mut App, ui: &mut Ui) {
             cover_art(app, ui, ti, COVER);
             ui.add_space(S1);
             ui.vertical(|ui| {
-                title_row(app, ui, ti, &st, len);
+                if title_row(app, ui, ti, &st, len) {
+                    app.toggle_favorites(&[ti]);
+                }
                 scrubber(app, ui, ti, &st, len);
                 transport(app, ui, &st, len);
             });
@@ -76,6 +79,9 @@ fn compact_row(app: &mut App, ui: &mut Ui, ti: usize, st: &Status, len: Duration
             let meta: Vec<String> = [t.artist.clone(), t.album.clone()].into_iter().flatten().collect();
             super::widgets::fitted(ui, RichText::new(meta.join(" · ")).size(font::UI).color(ink.muted), words_w, Sense::hover());
         });
+        if super::widgets::heart_button(ui, app.is_favorite(ti)).clicked() {
+            app.toggle_favorites(&[ti]);
+        }
         buttons(app, ui, st, S3, S4);
         // What's left goes, by what matters most, to the time, the queue and the volume; the
         // sparkline takes the rest, unless that's too little to scrub. What doesn't fit is left
@@ -92,10 +98,11 @@ fn compact_row(app: &mut App, ui: &mut Ui, ti: usize, st: &Status, len: Duration
             }
             yes
         };
-        let (with_time, with_queue, with_volume) = (fits(time_w), fits(queue_w), fits(12.0 * S1));
+        let (with_time, with_queue, with_volume) = (fits(time_w), fits(queue_w), fits(12.0 * S1 + gap + ROW));
         let with_scrubber = room >= S6;
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if with_volume {
+                output_button(app, ui, false);
                 volume_control(app, ui, false);
             }
             if with_queue {
@@ -148,10 +155,14 @@ fn cover_art(app: &mut App, ui: &mut Ui, ti: usize, side: f32) {
 /// Title, then artist · album · year, then a note on the format; the time at the right end.
 /// The time keeps its place: a long title, then the rest, shorten with "…" (whole on hover), so
 /// nothing is pushed past the window's edge.
-fn title_row(app: &App, ui: &mut Ui, ti: usize, st: &Status, len: Duration) {
+/// The title, artist, album and year, the heart, and the time. Returns whether the heart was
+/// clicked.
+fn title_row(app: &App, ui: &mut Ui, ti: usize, st: &Status, len: Duration) -> bool {
     let ink = ink(ui);
     let t = &app.tracks[ti];
     let fit = super::widgets::fitted;
+    let loved = app.is_favorite(ti);
+    let mut hearted = false;
     row(ui, |ui| {
         let time = format!("{} / {}", text::duration(st.pos), text::duration(len));
         let note = if st.converting {
@@ -160,7 +171,8 @@ fn title_row(app: &App, ui: &mut Ui, ti: usize, st: &Status, len: Duration) {
             text::format_note(t, app.player()).map(|n| (RichText::new(text::format_badge(t, app.player())).size(font::META).color(ink.warn), Some(n)))
         };
         let note_w = note.as_ref().map(|(r, _)| super::widgets::text_width(ui, r.text(), font::META) + S2).unwrap_or(0.0);
-        let room = ui.available_width() - super::widgets::data_width(ui, &time) - S3 - note_w;
+        let heart_w = ROW + ui.spacing().item_spacing.x;
+        let room = ui.available_width() - super::widgets::data_width(ui, &time) - S3 - note_w - heart_w;
         let title = t.display_title();
         let meta: Vec<String> = [t.artist.clone(), t.album.clone(), t.year.map(|y| y.to_string())].into_iter().flatten().collect();
         let meta = meta.join(" · ");
@@ -168,6 +180,7 @@ fn title_row(app: &App, ui: &mut Ui, ti: usize, st: &Status, len: Duration) {
         let meta_w = super::widgets::text_width(ui, &meta, font::BODY);
         let title_w = (room - meta_w.min(room * 0.35)).max(room * 0.5);
         let shown = fit(ui, RichText::new(&title).size(font::TITLE).color(ink.text), title_w, Sense::hover()).on_hover_text(&title);
+        hearted = super::widgets::heart_button(ui, loved).clicked();
         let rest = room - shown.rect.width() - ui.spacing().item_spacing.x;
         if rest > 40.0 {
             fit(ui, RichText::new(&meta).color(ink.muted), rest, Sense::hover()).on_hover_text(&meta);
@@ -182,6 +195,7 @@ fn title_row(app: &App, ui: &mut Ui, ti: usize, st: &Status, len: Duration) {
             ui.label(RichText::new(time).font(super::widgets::data()).color(ink.muted));
         });
     });
+    hearted
 }
 
 fn scrubber(app: &mut App, ui: &mut Ui, ti: usize, st: &Status, len: Duration) {
@@ -231,15 +245,26 @@ fn transport(app: &mut App, ui: &mut Ui, st: &Status, len: Duration) {
         ui.add_space(S2);
         queue_button(app, ui, st, len, false);
         // The volume keeps its place at the right end; the note about the cover gets what's left.
-        let volume_w = 12.0 * S1 + super::widgets::text_width(ui, "volume", font::UI) + 2.0 * S2;
+        let volume_w = 12.0 * S1 + super::widgets::text_width(ui, "volume", font::UI) + S4 + 3.0 * S2;
         ui.allocate_ui_with_layout(vec2((ui.available_width() - volume_w).max(0.0), SLOT), Layout::left_to_right(Align::Center), |ui| cover_suggestion(app, ui));
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| volume_control(app, ui, true));
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            output_button(app, ui, true);
+            volume_control(app, ui, true);
+        });
     });
 }
 
-/// Previous, play/pause and next: `small` across, play `large`.
+/// Shuffle, previous, play/pause, next and repeat: `small` across, play `large`.
 fn buttons(app: &mut App, ui: &mut Ui, st: &Status, small: f32, large: f32) {
     let slot = large.max(SLOT.min(MINI));
+    // The two modes beside the transport, as tall as previous and next, their icons as large
+    // as those buttons' glyphs.
+    let (side, drawn) = (small, (small * 0.56).max(super::layout::ICON - 2.0));
+    let shuffle = app.saved.shuffle;
+    let tip = if shuffle { "Shuffle: on (S). The queue goes back to its own order when it's turned off" } else { "Shuffle (S): the rest of the queue in an order of chance" };
+    if super::widgets::toggle_button(ui, Icon::Shuffle, tip, side, slot, drawn, shuffle).clicked() {
+        app.set_shuffle(!shuffle);
+    }
     if media_button(ui, Media::Previous, small, slot, false).on_hover_text("Previous (P)").clicked() {
         app.prev();
     }
@@ -247,10 +272,19 @@ fn buttons(app: &mut App, ui: &mut Ui, st: &Status, small: f32, large: f32) {
     let toggle = media_button(ui, if playing { Media::Pause } else { Media::Play }, large, slot, true).on_hover_text("Play / pause (Space)");
     if toggle.clicked() {
         // After the queue ended there is nothing loaded: start the current track again.
-        if st.path.is_none() { app.play(app.queue.clone(), app.qpos) } else { app.audio.toggle() }
+        if st.path.is_none() { app.play_again() } else { app.audio.toggle() }
     }
     if media_button(ui, Media::Next, small, slot, false).on_hover_text("Next (N)").clicked() {
         app.next();
+    }
+    let repeat = app.saved.repeat;
+    let (icon, tip) = match repeat {
+        Repeat::Off => (Icon::Repeat, "Repeat (R): the queue again after its last song"),
+        Repeat::All => (Icon::Repeat, "Repeating the queue (R). Again: this song only"),
+        Repeat::One => (Icon::RepeatOne, "Repeating this song (R). Again: no repeating"),
+    };
+    if super::widgets::toggle_button(ui, icon, tip, side, slot, drawn, repeat != Repeat::Off).clicked() {
+        app.set_repeat(repeat.next());
     }
 }
 
@@ -263,6 +297,54 @@ fn volume_control(app: &mut App, ui: &mut Ui, word: bool) {
     }
     if word {
         muted(ui, "volume");
+    }
+}
+
+/// The sound output, beside the volume: a click lists the outputs there are (asked for as the
+/// menu opens, so one plugged in since is there) to play through, or the system's own. In the
+/// warning colour while the one chosen is away and the system's stands in. In the full player
+/// (`large`) as tall as the cassette beside the queue.
+fn output_button(app: &mut App, ui: &mut Ui, large: bool) {
+    const DEFAULT: &str = "Like the system";
+    let stand_in = app.saved.output.is_some() && app.audio.status().stand_in;
+    let name = if app.saved.output.is_some() { app.saved.output_name.clone() } else { DEFAULT.to_lowercase() };
+    let tip = if stand_in { format!("{name} isn't connected: playing through the system's output") } else { format!("Sound output: {name}") };
+    let (side, drawn) = if large { (S4, S4 - 1.0) } else { (ROW, super::layout::ICON - 2.0) };
+    let resp = super::widgets::icon_button_with(ui, super::icons::Icon::Speaker, &tip, side, drawn, stand_in);
+    let popup = egui::Popup::from_toggle_button_response(&resp)
+        .close_behavior(egui::PopupCloseBehavior::CloseOnClick)
+        .align(egui::RectAlign::TOP_END)
+        .gap(S1)
+        .width(280.0)
+        .frame(super::theme::dialog_frame(ui).inner_margin(egui::Margin::same(S2 as i8)));
+    // The screenshot demo shows it open (PAUSETAPE_SHOT_OUTPUT=1).
+    #[cfg(debug_assertions)]
+    let popup = if std::env::var_os("PAUSETAPE_SHOT").is_some() && std::env::var_os("PAUSETAPE_SHOT_OUTPUT").is_some() { popup.open(true) } else { popup };
+    let open = popup
+        .show(|ui| {
+            super::widgets::caps(ui, "sound output");
+            ui.add_space(S1);
+            let mut chosen = app.saved.output.clone();
+            let list = app.outputs.get_or_insert_with(crate::audio::outputs);
+            // Each choice the menu's width, its words at the left.
+            ui.with_layout(Layout::top_down_justified(Align::Min), |ui| {
+                ui.selectable_value(&mut chosen, None, DEFAULT);
+                for (id, name) in list.iter() {
+                    ui.selectable_value(&mut chosen, Some(id.clone()), name);
+                }
+                // The one chosen, while it's away, so it can be seen what stands in for what.
+                if stand_in && !list.iter().any(|(id, _)| Some(id) == app.saved.output.as_ref()) {
+                    ui.add_enabled(false, egui::Button::selectable(true, format!("{} (not connected)", app.saved.output_name)));
+                }
+            });
+            if chosen != app.saved.output {
+                let picked = chosen.and_then(|c| list.iter().find(|(id, _)| *id == c).cloned());
+                app.choose_output(picked);
+            }
+        })
+        .is_some();
+    if !open {
+        app.outputs = None;
     }
 }
 
@@ -430,22 +512,32 @@ fn cover_suggestion(app: &mut App, ui: &mut Ui) {
     }
 }
 
-/// Space, ←/→ seek 10 s, N/P for next/previous, unless typing in a field. While a control
+/// Space, ←/→ seek 10 s, N/P for next/previous, S for shuffle, R for repeat, unless typing in a
+/// field. While a control
 /// has the keyboard's focus (Tab), Space presses it and the arrows move between controls.
 fn keyboard(app: &mut App, ui: &Ui, st: &Status, len: Duration) {
     if ui.ctx().egui_wants_keyboard_input() {
         return;
     }
     let focused = ui.ctx().memory(|m| m.focused().is_some());
-    let (space, left, right, n, prev) = ui.input(|i| {
+    let plain = |i: &egui::InputState, k| i.key_pressed(k) && !i.modifiers.command && !i.modifiers.alt;
+    let (space, left, right, n, prev, shuffle, repeat) = ui.input(|i| {
         (
             i.key_pressed(egui::Key::Space),
             i.key_pressed(egui::Key::ArrowLeft),
             i.key_pressed(egui::Key::ArrowRight),
             i.key_pressed(egui::Key::N),
             i.key_pressed(egui::Key::P),
+            plain(i, egui::Key::S),
+            plain(i, egui::Key::R),
         )
     });
+    if shuffle {
+        app.set_shuffle(!app.saved.shuffle);
+    }
+    if repeat {
+        app.set_repeat(app.saved.repeat.next());
+    }
     if space && !focused {
         app.audio.toggle();
     }

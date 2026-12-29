@@ -10,22 +10,23 @@ use super::library::{Mark, album_status};
 use super::text::{self, plural};
 use super::theme::{self, ink};
 use super::widgets::{self, muted, truncated};
-use crate::app::{AlbumRow, App, SortBy};
+use crate::app::{AlbumRow, App, Place, SortBy};
 use crate::library::search::Query;
 use super::layout::{S1, S2, row, row_wrapped, font, list_rows};
 
 /// Fixed columns: (heading, sort, width, right-aligned). Artist and album share what's left.
-const FIXED: [(&str, SortBy, f32, bool); 6] = [
+const FIXED: [(&str, SortBy, f32, bool); 7] = [
     ("year", SortBy::Year, 54.0, false),
     ("format", SortBy::Format, 130.0, false),
     ("songs", SortBy::Songs, 52.0, true),
     ("size", SortBy::Size, 92.0, true),
     ("card", SortBy::Card, 120.0, false),
     ("cover", SortBy::Cover, 56.0, false),
+    ("added", SortBy::Added, 104.0, false),
 ];
 /// Where the table is too narrow for every column, these go first, in this order (cover, size,
-/// format, year: indexes into `FIXED`), so the artist and album keep room to be read.
-const DROPPED_FIRST: [usize; 4] = [5, 3, 1, 0];
+/// format, year, added: indexes into `FIXED`), so the artist and album keep room to be read.
+const DROPPED_FIRST: [usize; 5] = [5, 3, 1, 0, 6];
 const NAMES_KEEP: f32 = 240.0;
 const MARK_W: f32 = 16.0;
 /// Space after a right-aligned number, so the next column doesn't run into it.
@@ -102,11 +103,19 @@ pub fn show(app: &mut App, ui: &mut Ui, query: &Query, actions: &mut Vec<Action>
     let drawn = list_rows(ui, compact, |ui| {
         let mods = ui.input(|i| i.modifiers);
         let current = app.current();
+        let now = crate::card::now();
         // Only the rows in view are drawn, so a row the arrow keys moved to out of view is scrolled
         // to by its position: to the top edge going up, the bottom edge going down.
         let mut area = ScrollArea::vertical().auto_shrink(false);
-        if let Some(n) = app.album_scroll_to.take() {
-            let (pitch, was) = (ROW_H + ui.spacing().item_spacing.y, app.album_rows_shown.clone());
+        // A search just cleared: back to the album last clicked in it (in the middle), else to the
+        // first that was in view (at the top).
+        let pitch = ROW_H + ui.spacing().item_spacing.y;
+        let back = app.return_to.take().and_then(|r| Some((app.album_id_of(&r.place)?, r.centred)));
+        if let Some(n) = back.as_ref().and_then(|(id, _)| rows.iter().position(|r| &r.id == id)) {
+            let lift = if back.as_ref().is_some_and(|b| b.1) { (ui.available_height() - pitch) / 2.0 } else { 0.0 };
+            area = area.vertical_scroll_offset((n as f32 * pitch - lift).max(0.0));
+        } else if let Some(n) = app.album_scroll_to.take() {
+            let was = app.album_rows_shown.clone();
             if n <= was.start {
                 area = area.vertical_scroll_offset(n as f32 * pitch);
             } else if n + 1 >= was.end {
@@ -114,6 +123,7 @@ pub fn show(app: &mut App, ui: &mut Ui, query: &Query, actions: &mut Vec<Action>
             }
         }
         let mut drawn = 0..0;
+        let mut clicked = None;
         area.show_rows(ui, ROW_H, rows.len(), |ui, range| {
             drawn = range.clone();
             for n in range {
@@ -157,8 +167,12 @@ pub fn show(app: &mut App, ui: &mut Ui, query: &Query, actions: &mut Vec<Action>
                 };
                 right(5, row.songs.to_string());
                 right(6, text::bytes(row.bytes));
+                let (some, all) = app.songs_chosen(row.artist, row.album);
+                let part = some > 0 && some < all;
                 let card_word = match mark {
                     None => String::new(),
+                    Some(Mark::On) if part => format!("{some} of {all} songs"),
+                    Some(Mark::Adding) if part => format!("{some} of {all} at Sync"),
                     Some(Mark::On) => "on the card".into(),
                     Some(Mark::Adding) => "added at Sync".into(),
                     Some(Mark::ByHand) => "by hand".into(),
@@ -170,7 +184,11 @@ pub fn show(app: &mut App, ui: &mut Ui, query: &Query, actions: &mut Vec<Action>
                 } else {
                     text_at(8, "none".into(), &small, ink.warn);
                 }
+                text_at(9, text::days_ago(row.added, now), &small, ink.muted);
                 let resp = if status.is_empty() { resp } else { resp.on_hover_text(status) };
+                if resp.clicked() || resp.double_clicked() || resp.secondary_clicked() {
+                    clicked = Some(Place::Album(row.id.clone()));
+                }
                 if resp.double_clicked() {
                     actions.push(Action::Play(al.tracks.clone(), 0));
                 } else if resp.clicked() && mods.command {
@@ -190,8 +208,16 @@ pub fn show(app: &mut App, ui: &mut Ui, query: &Query, actions: &mut Vec<Action>
                 });
             }
         });
-        drawn
+        (drawn, clicked)
     });
+    let (drawn, clicked) = drawn;
+    // While searching: what's clicked, and the first album in view, for when the search is cleared.
+    if !app.filter.trim().is_empty() {
+        if let Some(p) = clicked {
+            app.search_clicked = Some(p);
+        }
+        app.search_in_view = rows.get(drawn.start).map(|r| Place::Album(r.id.clone()));
+    }
     app.album_rows_shown = drawn;
     album_keys(app, ui, &rows, actions);
 }

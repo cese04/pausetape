@@ -35,17 +35,21 @@ _Playlists/Road Trip/01 - Artist - Title.flac   (+ Road Trip.m3u8)
 - **Leads to more of an artist's music.** Open an artist for their genres and years and links
   to buy it (Bandcamp, Qobuz, Discogs…), hear it first (Spotify, Tidal…) and find what's
   related (last.fm, Rate Your Music), from MusicBrainz.
-- **Writes to the card the way you want it.** Saved *card setups* choose which artists, albums
-  and playlists go on a card, what they're called there and in what order. Each Sync copies only
-  what changed and removes only files it put there itself.
+- **Writes to the card the way you want it.** Saved *card setups* choose which artists, albums,
+  songs and playlists go on a card, what they're called there and in what order. A song chosen
+  alone goes in its album's folder. Each Sync copies only what changed and removes only files it
+  put there itself.
 - **Other players too:** Sony Walkmans (NW-A, NW-ZX), Rockbox (iPods, Sansas…) and any other
   player or phone, each with what it plays and the folder it looks in (`MUSIC` on a Walkman),
   set per card setup. Only the Echo Mini has been checked on the player; the test card checks
   the rest.
 - **Playlists for a player without playlists:** folders of numbered copies (FAT/exFAT cards
-  can't hold symlinks). A player that reads playlists gets an .m3u8 instead.
+  can't hold symlinks). A player that reads playlists gets an .m3u8 instead. Favourites are one
+  more: a heart on any song, or ⌘L.
 - **Plays almost anything**, including Dolby Atmos (E-AC-3) releases via ffmpeg, and marks
-  clearly what the Echo Mini can't play.
+  clearly what the Echo Mini can't play. Through the system's output or one you choose (a DAC,
+  headphones), gone back to when it returns, at its own sample rate, one you set, or each
+  song's own (on Windows, at the rate set for the output in Sound settings). The media keys work, and the song shows where the system shows what's playing.
 - **Converts for the card** what the Echo Mini can't play: ALAC, AIFF, APE and other lossless
   files become FLAC, with nothing lost; AAC, Dolby and other lossy files become MP3 320.
 - **Albums stored as one file plus a `.cue` sheet** show as separate songs, as in foobar2000
@@ -55,8 +59,9 @@ _Playlists/Road Trip/01 - Artist - Title.flac   (+ Road Trip.m3u8)
   are pointed out, so you can remove them if you like.
 - **Cover art in the songs:** when a cover is only an image in the folder, the player offers to
   embed it, so the Echo Mini shows it.
-- **Listens with you:** a queue to see and edit, a view by genre, and lyrics in the details panel,
-  in time with the song: the song's own, or found on [LRCLIB](https://lrclib.net) and kept.
+- **Listens with you:** a queue to see and edit, shuffle and repeat, a view by genre, and
+  lyrics in the details panel, in time with the song: the song's own, or found on
+  [LRCLIB](https://lrclib.net) and kept.
 - **Careful with the card:** a card has its own identity, a Sync that loses the card keeps its
   record and leaves no half-copied song behind, and a finished Sync offers to eject it.
 
@@ -147,5 +152,6 @@ ffmpeg is optional outside the Mac app and the Windows installer (`winget instal
 
 [MIT](LICENSE). The macOS app bundles a minimal build of [FFmpeg](https://ffmpeg.org) (LGPL v2.1),
 whose licence and build details are inside the app under `Contents/Resources/Licenses`. The app
-brings its fonts, in [assets/fonts](assets/fonts) with their licences: ET Book (MIT), Courier
-Prime and Kalam (SIL Open Font Licence).
+brings its fonts, in [assets/fonts](assets/fonts) with their licences: ET Book (MIT; its single
+guillemets › ‹ redrawn by [scripts/fix-et-book-guillemets.py](scripts/fix-et-book-guillemets.py)),
+Courier Prime and Kalam (SIL Open Font Licence).

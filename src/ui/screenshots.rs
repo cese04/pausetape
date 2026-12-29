@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use crate::app::{App, Tab};
-use crate::card::playlist::Playlist;
+use crate::card::playlist::{FAVORITES, Playlist};
 
 const TABS: [(Tab, &str); 16] = [
     (Tab::Library, "folders"),
@@ -85,18 +85,27 @@ impl Shooter {
             // album stored as one file with a CUE sheet).
             let who = std::env::var("PAUSETAPE_SHOT_ARTIST").unwrap_or_else(|_| "Radiohead".into());
             let found = app.index.artists.iter().enumerate().find(|(_, a)| a.name.eq_ignore_ascii_case(&who));
+            // Favourites: the song playing and another of its album.
+            let mut loved = Vec::new();
             if let Some((ai, a)) = found {
                 // PAUSETAPE_SHOT_ALBUM=<text>: the album whose title holds it, instead.
                 let named = std::env::var("PAUSETAPE_SHOT_ALBUM").ok().and_then(|n| a.albums.iter().position(|al| al.title.as_deref().is_some_and(|t| t.to_lowercase().contains(&n.to_lowercase()))));
                 let al = named.or_else(|| a.albums.iter().position(|al| al.tracks.iter().any(|&i| app.tracks[i].cue.is_some()))).unwrap_or(0);
                 let (queue, cluster) = (a.albums[al].tracks.clone(), a.cluster);
-                app.play(queue, 1);
-                app.lookup_album(ai, al);
+                // PAUSETAPE_SHOT_TRACK=<n>: the album's nth song plays (1 is the first); else the second.
+                let nth = std::env::var("PAUSETAPE_SHOT_TRACK").ok().and_then(|v| v.parse::<usize>().ok()).map_or(1, |n| n.saturating_sub(1));
+                let nth = nth.min(queue.len().saturating_sub(1));
+                loved = [nth, nth + 2].iter().filter_map(|&n| queue.get(n)).map(|&i| app.tracks[i].id()).collect();
+                app.play(queue, nth);
+                // PAUSETAPE_SHOT_NO_LOOKUP=1: no MusicBrainz suggestions for the album (the artist's still come).
+                if std::env::var_os("PAUSETAPE_SHOT_NO_LOOKUP").is_none() {
+                    app.lookup_album(ai, al);
+                }
                 app.ask_artist_info(cluster, None);
             }
             let some: Vec<PathBuf> = app.tracks.iter().take(5).map(|t| t.id()).collect();
-            app.saved.playlists = vec![Playlist { name: "Road Trip".into(), tracks: some }];
-            app.active_playlist = Some(0);
+            app.saved.playlists = vec![Playlist { name: FAVORITES.into(), tracks: loved }, Playlist { name: "Road Trip".into(), tracks: some }];
+            app.active_playlist = Some(1);
             app.preview_tidy();
             app.filter = std::env::var("PAUSETAPE_SHOT_FILTER").unwrap_or_default();
             // PAUSETAPE_SHOT_DUPLICATES=1 opens the library on the duplicate copies.
@@ -137,6 +146,15 @@ impl Shooter {
                     app.card_album(ai, bi, on);
                 }
             }
+            // PAUSETAPE_SHOT_SONGS=<text>: the first two songs of albums whose title contains <text>
+            // sent to the card on their own, or taken off it, in memory: albums in part.
+            if let Ok(what) = std::env::var("PAUSETAPE_SHOT_SONGS") {
+                let firsts: Vec<Vec<usize>> = app.index.artists.iter().flat_map(|a| &a.albums).filter(|al| al.title.as_deref().is_some_and(|t| t.to_lowercase().contains(&what.to_lowercase()))).map(|al| al.tracks.iter().take(2).copied().collect()).collect();
+                for songs in firsts {
+                    let on = !app.songs_on_card(&songs);
+                    app.card_songs(&songs, on);
+                }
+            }
             // PAUSETAPE_SHOT_DEVICE=stock|walkman|rockbox|other: write for that player instead of
             // RECHO, in the music folder it looks in.
             use crate::card::Device;
@@ -163,6 +181,28 @@ impl Shooter {
             {
                 let next: Vec<usize> = other.tracks.iter().take(2).copied().collect();
                 app.play_next(&next);
+            }
+            // PAUSETAPE_SHOT_SHUFFLE=1: the queue shuffled; PAUSETAPE_SHOT_REPEAT=all|one.
+            if std::env::var_os("PAUSETAPE_SHOT_SHUFFLE").is_some() {
+                app.set_shuffle(true);
+            }
+            match std::env::var("PAUSETAPE_SHOT_REPEAT").as_deref() {
+                Ok("all") => app.set_repeat(crate::audio::Repeat::All),
+                Ok("one") => app.set_repeat(crate::audio::Repeat::One),
+                _ => {}
+            }
+            // PAUSETAPE_SHOT_MESSAGES=1: a session's messages, from an hour ago to now, and their list open.
+            if std::env::var_os("PAUSETAPE_SHOT_MESSAGES").is_some() {
+                let now = crate::card::now();
+                let earlier = [
+                    (3900, "Sync finished: 12 albums written, 3 taken off · 41.2 GB free on the card"),
+                    (1500, "“OK Computer”: 6 suggested corrections from MusicBrainz, under its title"),
+                    (420, "Fosi Audio K5 Pro isn't connected: playing through the system's output until it's back"),
+                    (300, "playing through Fosi Audio K5 Pro again"),
+                ];
+                let mut history: Vec<(u64, String)> = earlier.iter().map(|&(ago, s)| (now - ago, s.to_string())).collect();
+                history.append(&mut app.history);
+                app.history = history;
             }
             // PAUSETAPE_SHOT_PROBLEMS=1: a tag write's problems, with long paths, above the library.
             if std::env::var_os("PAUSETAPE_SHOT_PROBLEMS").is_some() {
@@ -269,6 +309,9 @@ impl Shooter {
             app.filter = if TABS[n].1 == "covers" { "cover:no".into() } else { filter };
             if TABS[n].1 == "albums" {
                 app.selected_albums = app.album_rows(&app.query()).iter().skip(2).take(2).map(|r| r.id.clone()).collect();
+            } else {
+                // Not carried into the shots after it (the card's table shares the selection).
+                app.selected_albums.clear();
             }
             match TABS[n].1 {
                 "tageditor" => app.edit_tags(app.queue.clone()),

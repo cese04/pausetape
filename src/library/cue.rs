@@ -275,6 +275,7 @@ fn split(image: &Track, sheet: &Sheet, file: &SheetFile, sheet_path: &Path) -> V
                 // An estimate for space totals: the file's size shared out by length.
                 size: image.size * frames / total,
                 mtime: image.mtime,
+                added: image.added,
                 cue: Some(CueSpan { number: st.number, start: st.start, end, sheet: sheet_path.to_path_buf() }),
                 cover: None,
                 embedded_cover: image.embedded_cover,

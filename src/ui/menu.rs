@@ -59,14 +59,18 @@ pub(super) fn music(app: &App, ui: &mut Ui, of: Of, actions: &mut Vec<Action>, e
         item(ui, actions, Icon::Playlists, format!("Add{them} to the queue"), Action::AddToQueue(songs.clone()));
     }
 
+    let loved = app.favorite_ids();
+    let all_loved = songs.iter().all(|&t| loved.contains(&app.tracks[t].id()));
+    let text = if all_loved { format!("Take{them} out of Favorites") } else { format!("Add{them} to Favorites") };
+    item(ui, actions, if all_loved { Icon::Loved } else { Icon::Heart }, text, Action::ToggleFavorites(songs.clone()));
     ui.menu_button(format!("Add{them} to playlist"), |ui| {
-        for (i, p) in app.saved.playlists.iter().enumerate() {
+        for (i, p) in app.saved.playlists.iter().enumerate().filter(|(_, p)| !p.is_favorites()) {
             if widgets::icon_link(ui, Icon::Playlists, &p.name).clicked() {
                 actions.push(Action::AddToPlaylist(i, songs.clone()));
                 ui.close();
             }
         }
-        if !app.saved.playlists.is_empty() {
+        if app.saved.playlists.iter().any(|p| !p.is_favorites()) {
             ui.separator();
         }
         if widgets::icon_link(ui, Icon::Add, "New playlist").clicked() {
@@ -82,11 +86,30 @@ pub(super) fn music(app: &App, ui: &mut Ui, of: Of, actions: &mut Vec<Action>, e
             let text = if whole { "Take all off the card" } else { "Send all to the card" };
             item(ui, actions, if whole { Icon::Remove } else { Icon::Add }, text.into(), Action::CardArtist(*a, !whole));
         }
-        _ => {
-            let on = app.all_on_card(&albums);
-            let what = if albums.len() > 1 { format!(" {}", plural(albums.len(), "album")) } else { String::new() };
-            let text = if on { format!("Take{what} off the card") } else { format!("Send{what} to the card") };
-            item(ui, actions, if on { Icon::Remove } else { Icon::Add }, text, Action::ToggleCard(albums.clone()));
+        Of::Album(a, b) => {
+            let (some, all) = app.songs_chosen(*a, *b);
+            if some > 0 && some < all {
+                item(ui, actions, Icon::Add, "Send all to the card".into(), Action::CardAlbum(*a, *b, true));
+            }
+            let text = if some > 0 { "Take off the card" } else { "Send to the card" };
+            item(ui, actions, if some > 0 { Icon::Remove } else { Icon::Add }, text.into(), Action::CardAlbum(*a, *b, some == 0));
+        }
+        Of::Songs(s) => {
+            // Song by song; an album in one file with a CUE sheet goes whole.
+            let on = app.songs_on_card(s);
+            let whole = app.songs_in_album_files(s) && albums.len() == 1;
+            let text = match (whole, on) {
+                (true, true) => "Take the whole album off the card".to_string(),
+                (true, false) => "Send the whole album to the card".to_string(),
+                (false, true) => format!("Take{them} off the card"),
+                (false, false) => format!("Send{them} to the card"),
+            };
+            let r = widgets::icon_link(ui, if on { Icon::Remove } else { Icon::Add }, text);
+            let r = if app.songs_in_album_files(s) { r.on_hover_text("An album stored as one file with a CUE sheet goes on the card whole, each song its own FLAC.") } else { r };
+            if r.clicked() {
+                actions.push(Action::ToggleCardSongs(s.clone()));
+                ui.close();
+            }
         }
     }
 

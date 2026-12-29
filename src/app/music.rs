@@ -93,8 +93,9 @@ impl App {
         let mut by_rel: HashMap<String, usize> = HashMap::new();
         if !w.manifest.is_empty() {
             let mut all = w.custom.clone();
-            all.chosen = Some(card::Chosen { artists: self.index.artists.iter().map(|a| self.index.clusters[a.cluster].key.clone()).collect(), albums: Default::default() });
+            all.chosen = Some(card::Chosen { artists: self.index.artists.iter().map(|a| self.index.clusters[a.cluster].key.clone()).collect(), ..Default::default() });
             all.excluded_albums.clear();
+            all.excluded_songs.clear();
             let everything = card::build_plan(&self.tracks, &self.index, &w.options, &all);
             for p in everything.iter().chain(&plan).filter(|p| p.skip.is_none() || p.skip == Some(card::REPEAT)) {
                 by_rel.insert(p.rel.to_string_lossy().to_lowercase(), p.track);
@@ -305,7 +306,7 @@ impl App {
         if let Some(db) = &mut self.db
             && let Err(e) = db.save_edits(touched.iter().map(|&i| &self.tracks[i]))
         {
-            self.notices.push(format!("couldn't save corrections to the library database: {e:#}"));
+            self.notice(format!("couldn't save corrections to the library database: {e:#}"));
         }
         // What MusicBrainz said follows the artist to its new name.
         let new_key = artist_key(&name);
@@ -426,7 +427,7 @@ impl App {
         if let Some(db) = &mut self.db
             && let Err(e) = db.save_edits(songs.iter().map(|&i| &self.tracks[i]))
         {
-            self.notices.push(format!("couldn't save corrections to the library database: {e:#}"));
+            self.notice(format!("couldn't save corrections to the library database: {e:#}"));
         }
         self.write_preview = None;
         self.covers_changed(&songs);
@@ -463,7 +464,7 @@ impl App {
         if let Some(db) = &mut self.db
             && let Err(e) = db.save_edits(touched.iter().map(|&i| &self.tracks[i]))
         {
-            self.notices.push(format!("couldn't save corrections to the library database: {e:#}"));
+            self.notice(format!("couldn't save corrections to the library database: {e:#}"));
         }
         self.rebuild();
     }
