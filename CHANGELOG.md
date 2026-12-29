@@ -1407,7 +1407,7 @@ twenty times, landing between songs and in the middle of one.
   outside for its origin, so nothing could reach it; the update is so the check passes and no
   release carries the old version. `form_urlencoded` 1.2.3 comes with it.
 
-## 0.3.0 (not yet released)
+## 0.3.0 (2026-12-29)
 
 ### 117. › shows as ›, not as ﬄ (2026-11-29)
 - In ET Book as published, the glyphs for the single guillemets › and ‹ are drawn as the
