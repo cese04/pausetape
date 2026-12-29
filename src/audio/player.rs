@@ -119,6 +119,10 @@ pub struct Status {
     pub stand_in: bool,
     /// The rate the output plays at, in Hz, once one is open.
     pub rate: Option<u32>,
+    /// Where the system converts what it's sent to a rate of its own for the output, that rate
+    /// (Windows: the one set in Sound settings, which shared mode mixes at). What's heard is at
+    /// it, whatever `rate` is. `None` where the output plays at `rate` itself.
+    pub mixed: Option<u32>,
     /// The rate of the song playing, in Hz.
     pub song_rate: Option<u32>,
 }
@@ -127,7 +131,7 @@ impl Status {
     /// A fresh status for the queue at `index`, keeping what belongs to the output rather than
     /// the song.
     fn fresh(&self, index: Option<usize>) -> Status {
-        Status { index, stand_in: self.stand_in, rate: self.rate, ..Default::default() }
+        Status { index, stand_in: self.stand_in, rate: self.rate, mixed: self.mixed, ..Default::default() }
     }
 }
 
@@ -231,6 +235,8 @@ struct Output {
     player: rodio::Player,
     /// The rate it plays at, in Hz.
     rate: u32,
+    /// The rate the system mixes it at, where that's its own (`Status::mixed`).
+    mixed: Option<u32>,
 }
 
 /// How often to try again while there's no output, or to look for the chosen one while
@@ -290,7 +296,15 @@ fn open_output(device: Option<rodio::Device>, lost: &Arc<AtomicBool>, volume: f3
     player.set_volume(volume);
     lost.store(false, Ordering::Relaxed);
     let rate = sink.config().sample_rate().get();
-    Ok(Output { _sink: sink, player, rate })
+    Ok(Output { _sink: sink, player, rate, mixed: mixed_at(&device) })
+}
+
+/// The rate the system mixes `device` at, converting what it's sent to it: on Windows, the one
+/// set for it in Sound settings (shared mode's mix format, which the device's own settings
+/// report). Elsewhere the output plays at the rate it was opened at: `None`.
+fn mixed_at(device: &rodio::Device) -> Option<u32> {
+    use rodio::cpal::traits::DeviceTrait;
+    if cfg!(windows) { device.default_output_config().ok().map(|c| c.sample_rate()) } else { None }
 }
 
 /// A stream on `device` at its own settings, or at this rate with this buffer; failing that,
@@ -398,7 +412,7 @@ impl Audio {
                                 st.error = None;
                             }
                             st.stand_in = stand_in;
-                            st.rate = Some(o.rate);
+                            (st.rate, st.mixed) = (Some(o.rate), o.mixed);
                             drop(st);
                             out = Some(o);
                             wake();
@@ -424,7 +438,7 @@ impl Audio {
                         pick_up(&o, from, &mut queue, &shared, &wake);
                         stand_in = false;
                         let mut st = shared.lock().unwrap();
-                        (st.stand_in, st.rate) = (false, Some(o.rate));
+                        (st.stand_in, st.rate, st.mixed) = (false, Some(o.rate), o.mixed);
                         drop(st);
                         out = Some(o);
                         wake();
@@ -774,12 +788,12 @@ mod tests {
         let settle = || std::thread::sleep(Duration::from_millis(1200));
         settle();
         let found = audio.status().rate.expect("an output");
-        println!("the output's own rate: {found}");
+        println!("the output's own rate: {found}; the system mixes it at {:?}", audio.status().mixed);
         audio.rate(super::Rate::Song);
         audio.play_queue(songs, 0);
         settle();
         let st = audio.status();
-        println!("first song: {:?} at {:?}", st.song_rate, st.rate);
+        println!("first song: {:?} at {:?}, mixed at {:?}", st.song_rate, st.rate, st.mixed);
         assert_eq!((st.song_rate, st.rate), (Some(44_100), Some(44_100)), "the output at the first song's rate");
         std::thread::sleep(Duration::from_secs(3));
         let st = audio.status();

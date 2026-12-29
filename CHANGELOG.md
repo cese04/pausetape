@@ -1620,3 +1620,18 @@ twenty times, landing between songs and in the middle of one.
   0.25.3 made a field private that `ab_glyph` 0.2.32 read, in the window decorations Wayland
   draws itself (`sctk-adwaita`), so only Linux compiled them. `ab_glyph` 0.2.33 asks for 0.25.3
   and reads it the new way. macOS and Windows were never affected.
+
+### 132. The sample rate, as Windows plays it (2026-12-29)
+- Windows plays each output at the rate set for it in Sound settings (the output's Properties ›
+  Advanced) and converts what it's sent to that rate. So a rate chosen in Settings, or each
+  song's own, never reached the output, yet Settings said it did: "the output plays at 192 kHz,
+  the song's own rate" through a USB DAC set to 96 kHz, whose highest rate is 96.
+- Settings now says the rate Windows plays at, and that the song is converted to it ("the
+  output plays at 96 kHz; this song is at 192 kHz, converted on the way"). With any choice but
+  *like the output*, a note says Windows plays the output at its own rate, and where to change
+  it. The choices stay. On Windows the help text no longer says a rate chosen is set on the
+  output itself.
+- macOS and Linux are unchanged: the rate is read where it's opened, as before.
+- Found testing 0.3.0 on Windows 11: the device's rate, read from the registry, stayed at
+  48 kHz, then at 96 kHz once set so in Sound settings, while the app asked for 44.1, 96 and
+  192 kHz. Test: what's said for each case (`the_rate_said_is_the_one_heard`).

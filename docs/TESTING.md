@@ -186,9 +186,11 @@ New in 0.3.0:
     stands in, with a notice, and the DAC is taken back when plugged in again.
 12e. **Settings › Playing and converting › Sample rate**: *like the output*, *each song's own*, or a
     fixed rate. The line below says what the output plays at and whether the song is converted.
-    Note what it says on Windows for a 44.1 kHz and a 96 kHz song in each mode (in shared mode
-    Windows may convert to its own rate whatever is chosen); with a DAC, whether the DAC's own
-    display follows.
+    With a DAC, check whether the DAC's own display follows. **Windows** plays each output at the
+    rate set for it in Sound settings (Properties › Advanced) and converts to it, whatever is
+    chosen (CHANGELOG 132): the line gives that rate ("the output plays at 48 kHz; this song is at
+    96 kHz, converted on the way"), and any choice but *like the output* adds a note saying so.
+    Change the rate in Sound settings while a song plays: the line follows.
 12f. **Earlier messages**: after a few notices (a rescan, a change of output), the clock at the
     right end of the status bar lists them, latest first, with how long ago; *Clear* empties it.
 12g. **Favourites** (the heart beside the playing song, or Ctrl+L) and **Recently added** in the
