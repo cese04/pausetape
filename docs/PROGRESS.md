@@ -240,7 +240,8 @@ Smaller items, ordered by value.
 - ~~**macOS media keys and Now Playing** (via the `souvlaki` crate).~~ *Done 2026-12-25* on
   macOS, Windows and Linux (CHANGELOG 126); tested on macOS only.
 - ~~**The sample rate.**~~ *Done 2026-12-25* (CHANGELOG 128): the output's own, a fixed one, or
-  each song's own.
+  each song's own. Windows plays each output at the rate set in Sound settings, and Settings
+  says so (CHANGELOG 132).
 - **Loudness levelling** (ReplayGain tags, or computed from the waveform the app already
   makes). *M*
 
